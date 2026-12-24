@@ -15,13 +15,13 @@ public class ConfigReaderTest {
     @Test
     public void readsValuesFromFile() {
         assertEquals(ConfigReader.getString("browser"), "chrome");
-        assertEquals(ConfigReader.getInt("timeoutSeconds"), 0);
+        assertEquals(ConfigReader.getInt("timeoutSeconds"), 10);
         assertFalse(ConfigReader.getBollean("headless"));
     }
 
     @Test
     public void missingFileThrowsConfigException() {
-        assertThrows(Exception.class, () -> ConfigReader.load("khong-co.properties"));
+        assertThrows(ConfigException.class, () -> ConfigReader.load("khong-co.properties"));
     }
 
     @Test
