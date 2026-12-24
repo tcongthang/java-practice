@@ -1,113 +1,145 @@
-# 7-Day Hard Plan: Java Core + Test Automation Framework
+# 7-Day Hard Plan: Build a Test Framework, Learn Java Along the Way
 
-**Budget:** 7 days × 7 h (+1 h review in the evening).
-**Daily schedule:** 08:30–12:00 block A · 13:30–17:00 block B · 20:00–21:00 review.
+**Budget:** 7 days × 7 h (+1 h quiz in the evening).
+**Schedule:** 08:30–12:00 block A · 13:30–17:00 block B · 20:00–21:00 quiz.
+**Stack:** Java 22 · Maven 3.9 · TestNG 7 · RestAssured 5 · Selenium 4 · Jackson.
+**Targets:** API https://restful-booker.herokuapp.com · UI https://www.saucedemo.com
 
 ## Rules
-1. **No next block until the deliverable compiles and runs.**
-2. **Timebox:** stuck for more than 20 minutes → ask, don't keep guessing.
-3. **End of every day:** a 10-question quiz. **Pass = 8/10**; otherwise redo the weak block the next morning, before the new plan.
-4. **Every day ends with a `git push`.**
-5. Write the code yourself; AI only gives hints, templates and reviews.
+1. No next block until the code compiles and the tests run.
+2. Stuck for more than 20 minutes → ask.
+3. Quiz every evening, **pass = 8/10**; otherwise redo the weak block the next morning.
+4. `git push` every day.
+5. You write the code; AI gives hints, templates and reviews.
 
 ---
 
-## Day 1: Java core + OOP
-**Folder:** `src/animal/`, `src/core/`
+## Framework layout (target)
+```
+framework/
+├── pom.xml · testng.xml (suites: api, ui, unit, all)
+└── src/
+    ├── main/java/framework/
+    │   ├── config/      ConfigReader (static, private ctor), Environment (enum)
+    │   ├── exceptions/  ConfigException (checked), FrameworkException (unchecked)
+    │   ├── models/      Booking (+ static nested Builder), BookingDates, Product (Comparable)
+    │   ├── api/         ApiClient (interface), AuthClient, BookingClient
+    │   ├── ui/          Browser (enum), DriverFactory, pages/BasePage (abstract), LoginPage, InventoryPage, CartPage, CheckoutPage
+    │   └── utils/       PriceParser, ReportBuilder, ScreenshotUtils
+    ├── main/resources/  config.properties
+    └── test/java/
+        ├── base/        BaseTest (abstract), BaseApiTest, BaseUiTest (protected driver)
+        ├── listeners/   ScreenshotListener (ITestListener)
+        ├── api/  ui/  unit/
+```
 
-| Time | Task | Deliverable | Done when |
+---
+
+## Test cases
+
+### API: Restful Booker
+> ⚠️ It's a shared public API: other people delete or reset data at any time. **Every test creates its own data.** Never depend on existing IDs.
+
+| ID | Test case | Expected (verified live) | Java learned |
 |---|---|---|---|
-| 08:30–10:30 | Exercise 3: `ISound`, `Sex` enum, `abstract Animal` (`protected`), `Dog`, `Frog`, `Cat`, `Kitten`, `Tomcat` | `src/animal/*.java` | Kitten is always FEMALE, Tomcat always MALE, no public `setSex` |
-| 10:30–12:00 | `AnimalTest`: `Animal[]`, polymorphic `makeSound()`, **static** `averageAge(Animal[], Class)` per kind | `src/animal/AnimalTest.java` | prints the average age for each of the 5 kinds |
-| 13:30–14:30 | 8 primitives: size, range, default value, overflow (`Integer.MAX_VALUE + 1`), casting | `src/core/PrimitivesDemo.java` | prints a table of all 8 types |
-| 14:30–15:30 | Control flow: `while`, `do-while`, classic `switch`, new `switch ->` | `src/core/ControlFlowDemo.java` | a console menu loop that exits on 0 |
-| 15:30–16:15 | Arrays: `Arrays.copyOf`, `System.arraycopy`, `Arrays.sort`, `int[][]` | `src/core/ArraysDemo.java` | prints a 3×3 matrix and its transpose |
-| 16:15–17:00 | Inner class, static nested, anonymous class | `src/core/NestedDemo.java` | explains when to use `static` |
-| 20:00–21:00 | **Quiz day 1** | — | ≥ 8/10 |
+| API-01 | Health check `GET /ping` | 201 | TestNG `@Test`, `assertEquals` |
+| API-02 | Auth with valid credentials | 200, `token` not blank | `String.isBlank`, `JsonPath` |
+| API-03 | Auth with wrong password | **200** + `reason = "Bad credentials"` (no 401!) | negative testing, assert the body, not just the status |
+| API-04 | Create booking | 200, response `booking` **equals** the request POJO | POJO, **static nested Builder**, **equals/hashCode**, `toString`, Jackson |
+| API-05 | Get booking by id | 200, fields match | `jsonPath.get()` returns `Object` → **downcast**, **autoboxing** `Integer` |
+| API-06 | Get non-existing id | 404 | — |
+| API-07 | Filter `?firstname=&lastname=` | list contains the created id | `List<Integer>.contains` (uses `Integer.equals`) |
+| API-08 | Update (PUT) with `Cookie: token=` | 200, `totalprice` updated | **HashMap** headers |
+| API-09 | Update without token | 403 | — |
+| API-10 | Partial update (PATCH) firstname | only firstname changes | compare POJOs except one field |
+| API-11 | Delete with Basic auth, then GET | **201**, then 404 | chained requests |
+| API-12 | Create with missing fields | **500** (API bug: should be 400) → write it down as a known bug | `expectedExceptions` / soft assert |
+| API-13 | Data-driven create (5 sets: deposit false, price 0, unicode name "Nguyễn", long name, add-ons null) | 200 for all | **`@DataProvider` → `Object[][]`**, primitives `int`/`boolean` |
+| API-14 | Response time | < 3000 ms | **`long`**, `System.currentTimeMillis` |
+| API-15 | Cleanup: every created id is queued, deleted in `@AfterClass` | queue empty at the end | **`Queue`/`ArrayDeque`**, `offer`/`poll`, **`while`** |
+| API-16 | Checkout date before checkin | document the actual behavior (likely accepted = bug) | thinking like a tester |
 
-## Day 2: Collections
-**Folder:** `src/collections/`
-
-| Time | Task | Deliverable | Done when |
+### UI: Sauce Demo (password for all users: `secret_sauce`)
+| ID | Test case | Expected | Java learned |
 |---|---|---|---|
-| 08:30–10:00 | Override `equals`/`hashCode` in `gsm/Call`; test with `ArrayList.remove`, `HashSet`, `HashMap` key | `CallEqualsDemo.java` | `deleteCallHistory(new Call(same values))` removes it; `HashSet` size = 1 |
-| 10:00–11:00 | `Iterator.remove`, `ListIterator.set/add/previous`, `removeIf`; reproduce `ConcurrentModificationException` | `IteratorDemo.java` | removes the longest call safely (finishes GSM task 12) |
-| 11:00–12:00 | `ArrayList` vs `LinkedList`: timing get(i) / add(0) for 100k items | `ListBenchmark.java` | explains the numbers (O(1) vs O(n)) |
-| 13:30–14:30 | `HashMap`: `put`, `get`, `getOrDefault`, `merge`, `entrySet` loop; word count | `MapDemo.java` | counts words in a sentence |
-| 14:30–15:15 | `TreeSet` / `SortedSet`: `first`, `last`, `headSet`, `tailSet` | `SortedSetDemo.java` | unique sorted names from the HR lists |
-| 15:15–16:00 | `Queue` / `Deque`: `offer`, `poll`, `peek`, `ArrayDeque` as a stack; `PriorityQueue` | `QueueDemo.java` | simulates a waiting line |
-| 16:00–17:00 | `Comparable` (`Student implements Comparable`) vs `Comparator` | `hr/` changes | `Collections.sort(students)` works without a comparator |
-| 20:00–21:00 | **Quiz day 2** | — | ≥ 8/10 |
+| UI-01 | Login `standard_user` | title "Products", 6 items | Page Object, **encapsulation** (private locators) |
+| UI-02 | Login `locked_out_user` | "Epic sadface: Sorry, this user has been locked out." | String asserts |
+| UI-03 | Wrong password | "Epic sadface: Username and password do not match any user in this service" | — |
+| UI-04 | Empty username / empty password (data-driven) | "...Username is required" / "...Password is required" | **HashMap** case → message, `@DataProvider` |
+| UI-05 | Open `/inventory.html` without logging in | error "You can only access '/inventory.html' when you are logged in." | — |
+| UI-06 | Sort Name (A to Z) | matches the natural order | **`Product implements Comparable`** |
+| UI-07 | Sort Name (Z to A) | reversed | `Comparator.reverseOrder()`, anonymous class vs lambda |
+| UI-08 | Sort Price low→high / high→low | matches | `Comparator.comparingDouble`, **parse `"$29.99"` → `double`**, `charAt(0)` is a **`char`** |
+| UI-09 | Product names are unique and sorted | `TreeSet` size == list size | **`SortedSet`/`TreeSet`** |
+| UI-10 | Add 3 items | cart badge "3" | `Integer.parseInt` (String → int) |
+| UI-11 | Remove 1 item from the cart | badge "2" | **`Iterator.remove`** over the cart items |
+| UI-12 | Checkout with an empty field (first / last / zip) | "Error: First Name is required" ... | **`switch`** on the missing field |
+| UI-13 | Checkout overview totals | item total = sum, total = item total + tax | **never `==` on `double`** → `assertEquals(a, b, 0.01)`; `float` vs `double` precision |
+| UI-14 | Finish the order | "Thank you for your order!" | — |
+| UI-15 | Logout | back on the login page | — |
+| UI-16 | `problem_user`: all product images identical (known bug) | expected FAIL → screenshot saved | **`(TakesScreenshot)` downcast**, listener |
+| UI-17 | `performance_glitch_user` login | page loads within the timeout | explicit wait, **`do-while`** retry, catch `TimeoutException` (unchecked) |
+| UI-18 | Reset App State clears the cart | badge gone | `(JavascriptExecutor)` downcast |
 
-## Day 3: String, exceptions, I/O, tests, debug
-**Folder:** `src/io/`, `src/strings/`
-
-| Time | Task | Deliverable | Done when |
-|---|---|---|---|
-| 08:30–09:30 | `String` vs `StringBuilder` vs `StringBuffer`: 50k appends, measure time | `StringBenchmark.java` | real numbers + the thread-safety explanation |
-| 09:30–11:00 | `try/catch/finally`, multi-catch, try-with-resources, custom **checked** `InvalidDataException` and unchecked exception | `ExceptionDemo.java` | the program never crashes on bad input |
-| 11:00–12:00 | `FileOutputStream` + `BufferedOutputStream`: write the workers to `workers.csv` | `CsvWriter.java` | the file exists and opens correctly |
-| 13:30–14:30 | `FileInputStream` + `BufferedInputStream` (+ `BufferedReader`): read it back into `List<Worker>` | `CsvReader.java` | 10 workers loaded, equal to the originals |
-| 14:30–15:30 | Serialization: `ObjectOutputStream`/`ObjectInputStream`, `Serializable`, `transient`, `serialVersionUID` | `SerializationDemo.java` | save → load → `transient` field is null/0 |
-| 15:30–16:30 | Unit tests (JUnit 5 + TestNG asserts): `Student`, `Worker.moneyPerHour`, `assertThrows` | `test/` | all green |
-| 16:30–17:00 | Debug: breakpoint, step over/into, watch, conditional breakpoint, on a planted bug | — | bug found with the debugger |
-| 20:00–21:00 | **Quiz day 3** + push | — | ≥ 8/10 |
-
-## Day 4: Framework setup (Maven + TestNG)
-**Folder:** `framework/` (Maven project)
-
-| Time | Task | Deliverable | Done when |
-|---|---|---|---|
-| 08:30–10:00 | `pom.xml`: TestNG 7, RestAssured 5, Selenium 4, Jackson; Surefire plugin; folder layout | `framework/pom.xml` | `mvn test` → "Tests run: 1, Failures: 0" |
-| 10:00–12:00 | TestNG: all annotations + order, `testng.xml`, groups, `priority`, `dependsOnMethods`, `enabled` | `tests/TestNgBasicsTest.java` | explains the printed run order |
-| 13:30–14:30 | `@DataProvider` (`Object[][]`), `SoftAssert` vs `Assert` | `tests/DataDrivenTest.java` | one test runs 5 times |
-| 14:30–16:00 | `config.properties` + `ConfigReader` (private ctor, static, `-D` override), `ConfigException` (checked) | `config/ConfigReader.java` | `mvn test -Dbrowser=firefox` overrides the file |
-| 16:00–17:00 | `abstract BaseTest`, `BaseApiTest`, `BaseUiTest` (`protected` fields) | `tests/base/` | an empty API and UI test both run |
-| 20:00–21:00 | **Quiz day 4** + push | — | ≥ 8/10 |
-
-## Day 5: API testing (RestAssured, Restful Booker)
-**Target:** https://restful-booker.herokuapp.com
-
-| Time | Task | Deliverable | Done when |
-|---|---|---|---|
-| 08:30–10:00 | `given/when/then`, status code, body asserts, `JsonPath`, logging | `tests/api/HealthCheckTest.java` | `GET /ping` and `GET /booking` pass |
-| 10:00–12:00 | POJOs `Booking`, `BookingDates` + static nested `Builder`, `equals`/`hashCode`, `toString` | `models/` | request object `equals` the response object |
-| 13:30–15:00 | CRUD: create → get → update (token via `/auth`) → partial update → delete | `tests/api/BookingCrudTest.java` | 5 tests green, run in order |
-| 15:00–16:00 | `BookingClient implements ApiClient`; headers `HashMap`; created ids in a `Queue<Integer>`, deleted in `@AfterClass` | `api/` | no test data left behind |
-| 16:00–17:00 | Negative tests + data-driven create from `bookings.csv` | `tests/api/BookingNegativeTest.java` | 404/403 cases asserted |
-| 20:00–21:00 | **Quiz day 5** + push | — | ≥ 8/10 |
-
-## Day 6: UI testing (Selenium, Sauce Demo)
-**Target:** https://www.saucedemo.com
-
-| Time | Task | Deliverable | Done when |
-|---|---|---|---|
-| 08:30–10:00 | `enum Browser`, `DriverFactory` (`switch`), headless option, implicit vs explicit wait | `ui/DriverFactory.java` | opens Chrome and reads the page title |
-| 10:00–12:00 | Page Objects: `LoginPage`, `InventoryPage`, `CartPage` (private locators, public actions) | `ui/pages/` | the test contains no `By.` |
-| 13:30–14:30 | `LoginTest`: valid, locked-out, wrong password (data-driven) | `tests/ui/LoginTest.java` | 3+ cases green |
-| 14:30–15:45 | `ProductSortTest`: read `List<Product>`, sort with `Comparator`/`Comparable`, compare with the 4 page sorts | `tests/ui/ProductSortTest.java` | 4 sorts verified |
-| 15:45–17:00 | `ScreenshotListener implements ITestListener`: `(TakesScreenshot) driver` → `FileOutputStream`; `(JavascriptExecutor)` scroll | `listeners/` | a forced failure saves a PNG |
-| 20:00–21:00 | **Quiz day 6** + push | — | ≥ 8/10 |
-
-## Day 7: Consolidate + interview
-| Time | Task | Done when |
+### Unit tests: framework code
+| ID | Test case | Java learned |
 |---|---|---|
-| 08:30–10:30 | Read jitsi-meet-torture: `AbstractBaseTest` → `WebTestBase` → `DisplayNameTest`, `ParticipantType`, `FailureListener`, `TestSettings`; compare with your framework | can explain its architecture in 2 minutes |
-| 10:30–12:00 | Clean up: README (how to run), `.gitignore`, remove dead code, `mvn test` all green | repo is presentable |
-| 13:30–15:30 | Review `notes/` Q&A: OOP, collections, equals/hashCode, exceptions, Stream, TestNG, RestAssured, Selenium | — |
-| 15:30–17:00 | **Mock interview** (theory + live coding + "explain your framework") | ≥ 80% answered well |
-| 20:00–21:00 | Make a list of weak topics for later | — |
+| UT-01 | `ConfigReader` reads values; missing file → `ConfigException` | **checked** exception, try-with-resources, **`FileInputStream` + `BufferedInputStream`** |
+| UT-02 | `PriceParser("$29.99")` = 29.99; `"abc"` → `IllegalArgumentException` | **unchecked** exception, `assertThrows` |
+| UT-03 | `Booking` equals/hashCode contract: `HashSet` size 1 | **hashCode/equals** |
+| UT-04 | `ReportBuilder` output format | **`StringBuilder` vs `StringBuffer`** |
+| UT-05 | `BasePage` keeps the last 10 actions | **`LinkedList`** (`addLast`/`removeFirst`) vs `ArrayList` |
+| UT-06 | Normalize product names in place | **`ListIterator.set`** |
+| UT-07 | Debug exercise: a planted bug in the sort or price code | **debugger**: breakpoint, step, watch |
 
 ---
+
+## Coverage: the 26 required topics
+| # | Topic | Where |
+|---|---|---|
+| 1 | OOP | the whole framework: BaseTest, BasePage, Page Objects, clients |
+| 2 | 8 primitives | `int` price, `boolean` deposit, `long` time, `double` price, `char` '$', `float` tax (UI-13), `byte` retries, `short` timeout (config) |
+| 3 | Casting | downcast `(TakesScreenshot)`, `(JavascriptExecutor)`, `jsonPath` Object; upcast `WebDriver d = new ChromeDriver()`; boxing in `Queue<Integer>`; widening/narrowing in price math |
+| 4 | Control flow | `switch` (Browser, UI-12), `do-while` (UI-17), `while` (API-15), for-each |
+| 5 | Arrays | `Object[][]` DataProvider, `Arrays.sort` + `Arrays.copyOf` on prices (UI-08) |
+| 6 | Class, inner class | `Booking.Builder` (static nested), anonymous `Comparator` (UI-07) |
+| 7 | Interface, abstract | `ApiClient`, `ITestListener`, `BaseTest`, `BasePage` |
+| 8 | static/private/public/protected | `ConfigReader`, `DriverFactory`, locators, `protected driver` |
+| 9 | hashCode/equals | API-04, UT-03 |
+| 10 | Iterator, ListIterator | UI-11, UT-06 |
+| 11 | ArrayList, LinkedList | product lists, UT-05 |
+| 12 | SortedSet | UI-09 |
+| 13 | HashMap | API-08 headers, UI-04 |
+| 14 | Queue | API-15 |
+| 15 | Comparable, Comparator | UI-06 to UI-08 |
+| 16–22 | I/O (**reduced**) | read: `FileInputStream` + `BufferedInputStream` (UT-01) · write: `FileOutputStream` + `BufferedOutputStream` (screenshot, UI-16) · `InputStream`/`OutputStream` as parameter types · Serialization: *optional* (save the auth token, `transient`) |
+| 23 | String API | price parsing, error messages, UT-04 |
+| 24 | Exceptions | UT-01 (checked), UT-02 (unchecked), UI-17 (`TimeoutException`), `finally driver.quit()` |
+| 25 | Unit test | UT-01 to UT-06 (TestNG asserts; JUnit 5 differences explained) |
+| 26 | Debug | UT-07 |
+
+---
+
+## Schedule
+| Day | Block A (08:30–12:00) | Block B (13:30–17:00) | Done when |
+|---|---|---|---|
+| **1** | Maven project, `pom.xml`, TestNG annotations + order, `testng.xml` suites | `ConfigReader` + exceptions, `abstract BaseTest` · **UT-01, UT-02** | `mvn test` green, 2 unit tests pass |
+| **2** | POJOs + Builder + equals/hashCode, `ApiClient`/`BookingClient` · **API-01, 02, 03, UT-03** | **API-04, 05, 06, 07, 14** | 9 tests green |
+| **3** | Auth token, HashMap headers · **API-08, 09, 10, 11** | Queue cleanup, DataProvider · **API-12, 13, 15, 16** | all 16 API tests (API-12 marked as a known bug) |
+| **4** | `Browser` enum, `DriverFactory`, `BasePage` + LinkedList history · **UI-01, UT-05** | `LoginPage` · **UI-02, 03, 04, 05** | 5 login tests green |
+| **5** | `Product` (Comparable), `InventoryPage`, `PriceParser` · **UI-06, 07, 08, 09** | Cart + Iterator · **UI-10, 11, 15, 18, UT-06** | sorting + cart green |
+| **6** | `CheckoutPage` · **UI-12, 13, 14** | `ScreenshotListener` (Buffered output), `ReportBuilder` · **UI-16, 17, UT-04, UT-07 (debug)** | forced failure → PNG saved; bug found |
+| **7** | Read jitsi-meet-torture (`AbstractBaseTest`, `ParticipantType`, `FailureListener`, `TestSettings`) and compare; README; full run | Review `notes/`; **mock interview** | repo presentable, interview ≥ 80% |
 
 ## Progress
-- [ ] Day 1 · quiz __/10
-- [ ] Day 2 · quiz __/10
-- [ ] Day 3 · quiz __/10
-- [ ] Day 4 · quiz __/10
-- [ ] Day 5 · quiz __/10
-- [ ] Day 6 · quiz __/10
+- [ ] Day 1 · quiz __/10 · tests __
+- [ ] Day 2 · quiz __/10 · tests __
+- [ ] Day 3 · quiz __/10 · tests __
+- [ ] Day 4 · quiz __/10 · tests __
+- [ ] Day 5 · quiz __/10 · tests __
+- [ ] Day 6 · quiz __/10 · tests __
 - [ ] Day 7 · mock interview __%
 
 ## Cut list (if behind schedule)
-Drop in this order: LinkedList benchmark → PriorityQueue → `ListIterator.add` → CSV data-driven API test → `JavascriptExecutor` → partial update. **Never drop:** equals/hashCode, Comparable/Comparator, exceptions, I/O, TestNG basics, CRUD, Page Object, screenshot listener.
+Drop in this order: Serialization → API-16 → UI-18 → UI-17 → UT-06 → API-10 → UI-05.
+**Never drop:** equals/hashCode (API-04), Comparable/Comparator (UI-06..08), exceptions (UT-01/02), config read + screenshot write (I/O), TestNG basics, CRUD (API-04..11), Page Objects, the screenshot listener.
