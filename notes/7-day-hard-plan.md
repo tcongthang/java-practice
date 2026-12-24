@@ -48,7 +48,7 @@ framework/
 | API-04 | Create booking | 200, response `booking` **equals** the request POJO | POJO, **static nested Builder**, **equals/hashCode**, `toString`, Jackson |
 | API-05 | Get booking by id | 200, fields match | `jsonPath.get()` returns `Object` → **downcast**, **autoboxing** `Integer` |
 | API-06 | Get non-existing id | 404 | — |
-| API-07 | Filter `?firstname=&lastname=` | list contains the created id | `List<Integer>.contains` (uses `Integer.equals`) |
+| API-07 | Filter `?firstname=&lastname=` | list contains the created id | `List<Integer>.contains` (uses `Integer.equals`), **Stream** `anyMatch` |
 | API-08 | Update (PUT) with `Cookie: token=` | 200, `totalprice` updated | **HashMap** headers |
 | API-09 | Update without token | 403 | — |
 | API-10 | Partial update (PATCH) firstname | only firstname changes | compare POJOs except one field |
@@ -69,17 +69,18 @@ framework/
 | UI-05 | Open `/inventory.html` without logging in | error "You can only access '/inventory.html' when you are logged in." | — |
 | UI-06 | Sort Name (A to Z) | matches the natural order | **`Product implements Comparable`** |
 | UI-07 | Sort Name (Z to A) | reversed | `Comparator.reverseOrder()`, anonymous class vs lambda |
-| UI-08 | Sort Price low→high / high→low | matches | `Comparator.comparingDouble`, **parse `"$29.99"` → `double`**, `charAt(0)` is a **`char`** |
+| UI-08 | Sort Price low→high / high→low | matches | `Comparator.comparingDouble`, **parse `"$29.99"` → `double`**, `charAt(0)` is a **`char`**, **Stream** `map(...).toList()` |
 | UI-09 | Product names are unique and sorted | `TreeSet` size == list size | **`SortedSet`/`TreeSet`** |
 | UI-10 | Add 3 items | cart badge "3" | `Integer.parseInt` (String → int) |
 | UI-11 | Remove 1 item from the cart | badge "2" | **`Iterator.remove`** over the cart items |
 | UI-12 | Checkout with an empty field (first / last / zip) | "Error: First Name is required" ... | **`switch`** on the missing field |
-| UI-13 | Checkout overview totals | item total = sum, total = item total + tax | **never `==` on `double`** → `assertEquals(a, b, 0.01)`; `float` vs `double` precision |
+| UI-13 | Checkout overview totals | item total = sum (**Stream** `mapToDouble().sum()`), total = item total + tax | **never `==` on `double`** → `assertEquals(a, b, 0.01)`; `float` vs `double` precision |
 | UI-14 | Finish the order | "Thank you for your order!" | — |
 | UI-15 | Logout | back on the login page | — |
 | UI-16 | `problem_user`: all product images identical (known bug) | expected FAIL → screenshot saved | **`(TakesScreenshot)` downcast**, listener |
 | UI-17 | `performance_glitch_user` login | page loads within the timeout | explicit wait, **`do-while`** retry, catch `TimeoutException` (unchecked) |
 | UI-18 | Reset App State clears the cart | badge gone | `(JavascriptExecutor)` downcast |
+| UI-19 | Products under $20: count and names, cheapest, most expensive | matches the page | **Stream** `filter`, `count`, `min`/`max` → `Optional`, `Collectors.joining` |
 
 ### Unit tests: framework code
 | ID | Test case | Java learned |
@@ -90,6 +91,7 @@ framework/
 | UT-04 | `ReportBuilder` output format | **`StringBuilder` vs `StringBuffer`** |
 | UT-05 | `BasePage` keeps the last 10 actions | **`LinkedList`** (`addLast`/`removeFirst`) vs `ArrayList` |
 | UT-06 | Normalize product names in place | **`ListIterator.set`** |
+| UT-08 | `ReportBuilder` summary: count by status (PASS/FAIL/SKIP) and average duration | **Stream** `groupingBy` + `counting`, `averagingLong` |
 | UT-07 | Debug exercise: a planted bug in the sort or price code | **debugger**: breakpoint, step, watch |
 
 ---
@@ -117,18 +119,21 @@ framework/
 | 24 | Exceptions | UT-01 (checked), UT-02 (unchecked), UI-17 (`TimeoutException`), `finally driver.quit()` |
 | 25 | Unit test | UT-01 to UT-06 (TestNG asserts; JUnit 5 differences explained) |
 | 26 | Debug | UT-07 |
+| + | Stream API | API-07, UI-08, UI-13, UI-19, UT-08 |
+| + | REST API | API-01 to API-16 (methods, status codes, headers, auth, JSON, query params) |
+| + | Test setup / teardown | `@BeforeSuite` (config), `@BeforeMethod` (new driver), `@AfterMethod` (screenshot + `driver.quit()` in `finally`), `@AfterClass` (API cleanup) |
 
 ---
 
 ## Schedule
 | Day | Block A (08:30–12:00) | Block B (13:30–17:00) | Done when |
 |---|---|---|---|
-| **1** | Maven project, `pom.xml`, TestNG annotations + order, `testng.xml` suites | `ConfigReader` + exceptions, `abstract BaseTest` · **UT-01, UT-02** | `mvn test` green, 2 unit tests pass |
+| **1** | Maven project, `pom.xml`, TestNG annotations + setup/teardown order, `testng.xml` suites | `ConfigReader` + exceptions, `abstract BaseTest` · **UT-01, UT-02** | `mvn test` green, 2 unit tests pass |
 | **2** | POJOs + Builder + equals/hashCode, `ApiClient`/`BookingClient` · **API-01, 02, 03, UT-03** | **API-04, 05, 06, 07, 14** | 9 tests green |
 | **3** | Auth token, HashMap headers · **API-08, 09, 10, 11** | Queue cleanup, DataProvider · **API-12, 13, 15, 16** | all 16 API tests (API-12 marked as a known bug) |
 | **4** | `Browser` enum, `DriverFactory`, `BasePage` + LinkedList history · **UI-01, UT-05** | `LoginPage` · **UI-02, 03, 04, 05** | 5 login tests green |
-| **5** | `Product` (Comparable), `InventoryPage`, `PriceParser` · **UI-06, 07, 08, 09** | Cart + Iterator · **UI-10, 11, 15, 18, UT-06** | sorting + cart green |
-| **6** | `CheckoutPage` · **UI-12, 13, 14** | `ScreenshotListener` (Buffered output), `ReportBuilder` · **UI-16, 17, UT-04, UT-07 (debug)** | forced failure → PNG saved; bug found |
+| **5** | `Product` (Comparable), `InventoryPage`, `PriceParser` · **UI-06, 07, 08, 09, 19** | Cart + Iterator · **UI-10, 11, 15, 18, UT-06** | sorting + cart green |
+| **6** | `CheckoutPage` · **UI-12, 13, 14** | `ScreenshotListener` (Buffered output), `ReportBuilder` · **UI-16, 17, UT-04, UT-08, UT-07 (debug)** | forced failure → PNG saved; bug found |
 | **7** | Read jitsi-meet-torture (`AbstractBaseTest`, `ParticipantType`, `FailureListener`, `TestSettings`) and compare; README; full run | Review `notes/`; **mock interview** | repo presentable, interview ≥ 80% |
 
 ## Progress
