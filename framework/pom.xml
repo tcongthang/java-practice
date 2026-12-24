@@ -9,6 +9,7 @@
     <maven.compiler.release>21</maven.compiler.release>   <!-- máy bạn có JDK 22 -->
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <suite>suites/regression.xml</suite>   <!-- suite mặc định; đổi bằng -Dsuite=... -->
+    <allure.version>2.29.1</allure.version>
   </properties>
 
   <dependencies>
@@ -35,6 +36,19 @@
         <groupId>com.fasterxml.jackson.core</groupId>
         <artifactId>jackson-databind</artifactId>
         <version>2.18.13</version>
+    </dependency>
+    <!-- Allure: rich HTML report (test steps + HTTP request/response attachments) -->
+    <dependency>
+        <groupId>io.qameta.allure</groupId>
+        <artifactId>allure-testng</artifactId>
+        <version>${allure.version}</version>
+        <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>io.qameta.allure</groupId>
+        <artifactId>allure-rest-assured</artifactId>
+        <version>${allure.version}</version>
+        <scope>test</scope>
     </dependency>
   </dependencies>
 

@@ -1,10 +1,11 @@
+package framework.unit;
 import org.testng.annotations.*;
 import org.testng.annotations.Test;
 
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.*;
 import framework.config.ConfigReader;
-import framework.unit.base.BaseTest;
+import framework.base.BaseTest;
 public class SmokeTest extends BaseTest {
     
     

@@ -422,3 +422,44 @@ humans.stream().sorted(Comparator.comparing(Human::getFirstName).thenComparing(H
 
 26. Why compare doubles with `assertEquals(actual, expected, 0.001)`?
 **Answer:** Binary floating point can't store most decimals exactly (`0.1 + 0.2` = `0.30000000000000004`), so you compare within a small tolerance.
+
+---
+
+## 13. Framework Day 2: first API test, RestAssured, Allure, debugging
+
+**Q: What does `given().when().get("/ping").then().statusCode(201)` do?**
+**Answer:** `given()` sets up the request (headers, params, body), `when()` sends it (`get` + path, appended to `RestAssured.baseURI`), `then()` checks the response. `statusCode(201)` is the assertion: the test fails if the code differs. It's one statement chained with dots and one `;`.
+
+**Q: Why does `/ping` return 201 and not 200?**
+**Answer:** That's how Restful Booker is built (verified live). Expected values come from the real API or its spec, never from guessing; and never "fix" a red test by changing the expected value without checking.
+
+**Q: Is a test without an assert useful?**
+**Answer:** No. An empty `@Test` always passes (false green). Every test needs at least one assertion; in review, check that each test can fail (e.g. change 201 to 200 and watch it go red).
+
+**Q: Are `RestAssured.baseURI` and filters per class?**
+**Answer:** No, they're static fields, so they're global for the whole JVM run. `@BeforeClass` in `BaseApiTest` re-assigns the same value for every API class, which is harmless. Use `replaceFiltersWith` (not `filters`) so the Allure filter isn't added again per class. For several APIs or parallel runs, use a `RequestSpecification` per class instead of global state.
+
+**Q: Why don't `setUpRestAssured()` and `@Test` methods use `static` or `return`?**
+**Answer:** They're `void` because they change state or assert instead of computing a value. `static` belongs where the field is declared (inside RestAssured), not where it's used. TestNG creates an object of the test class and calls the annotated methods on it, so they're instance methods.
+
+**Q: How do you see the HTTP request and response?**
+**Answer:** Console: `RestAssured.enableLoggingOfRequestAndResponseIfValidationFails()` (or `log().all()`). Report: the Allure filter `AllureRestAssured` attaches the request and response to each test; `allure serve target/allure-results` opens the report. Surefire/TestNG reports only show pass/fail and the stack trace.
+
+**Q: Unit test vs API test?**
+**Answer:** A unit test checks your own code in isolation, with no network (`ConfigReaderTest`, `PriceParserTest`). An API test calls a real external service over HTTP (`HealthCheckTest`), so it is slower and can fail because of the network.
+
+**Q: How do you debug a test step by step in VS Code?**
+**Answer:** Set a breakpoint, then right-click the test → Debug Test. When paused: F10 step over, F11 step into, Shift+F11 step out, F5 continue; watch values in Variables/Watch. On a Mac use fn+F10 if the F keys control the volume.
+
+### Review questions (with answers)
+27. A suite xml lists `framework.api.HealthCheckTest` but the class moved to `framework.unit`. What happens?
+**Answer:** "Cannot find class in classpath", TestNG runs 0 tests, so no reports or Allure results are written.
+
+28. Why does `get()` with no path return 200?
+**Answer:** It calls the base URL root (the home page), not `/ping`.
+
+29. Where are the Allure raw results, and why there?
+**Answer:** `target/allure-results` (set in `src/test/resources/allure.properties`), so `mvn clean` wipes them and git ignores them.
+
+30. Why put the logging and Allure filter in `BaseApiTest` and not in each test?
+**Answer:** One place to change; every API test inherits it automatically.

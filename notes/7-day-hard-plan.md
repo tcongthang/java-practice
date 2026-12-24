@@ -5,6 +5,8 @@
 **Stack:** Java 22 · Maven 3.9 · TestNG 7 · RestAssured 5 · Selenium 4 · Jackson.
 **Targets:** API https://restful-booker.herokuapp.com · UI https://www.saucedemo.com
 
+> 📚 **Learning order = `notes/exercises/COURSE.md`** (basic → advanced, one new thing per lesson, each lesson with a full guide: purpose → manual → API → design → code → prove → improve). The test-case tables below are the *content*; COURSE.md is the *order*.
+
 ## Rules
 1. No next block until the code compiles and the tests run.
 2. Stuck for more than 20 minutes → ask.
@@ -152,10 +154,50 @@ framework/
 | 25 | Unit test | 🟡 | UT-01 `ConfigReaderTest`, UT-02 `PriceParserTest` (`assertEquals` with delta, `assertThrows`) | UT-03..UT-08 |
 | 26 | Debug | ⬜ | – | UT-07 planted bug: breakpoint, step, watch |
 | + | Stream API | ⬜ | – | API-07, UI-08, UI-13, UI-19, UT-08 |
-| + | REST API | ⬜ | – | API-01..16 |
-| + | Setup / teardown | 🟡 | `@BeforeSuite` (`BaseTest`), `@BeforeClass` (`ConfigReaderTest`), lifecycle demo | `@BeforeMethod`/`@AfterMethod` driver, `@AfterClass` API cleanup |
+| + | REST API | 🟡 | API-01 `HealthCheckTest` (GET, status code), `BaseApiTest` baseURI, Allure request/response attachments | API-02..16: POST/PUT/PATCH/DELETE, JSON body, headers, auth, query params |
+| + | Setup / teardown | 🟡 | `@BeforeSuite` (`BaseTest`), `@BeforeClass` (`ConfigReaderTest`, `BaseApiTest`), lifecycle demo | `@BeforeMethod`/`@AfterMethod` driver, `@AfterClass` API cleanup |
 
-**Score (2026-12-24, end of Day 1):** ✅ 0 / 🟡 12 / ⬜ 17 of 29 · test cases 2 / 43 (UT-01, UT-02) · suite 12/12 green.
+**Score (2026-12-24, Day 2 started):** ✅ 0 / 🟡 13 / ⬜ 16 of 29 · test cases 3 / 43 (UT-01, UT-02, API-01) · suite 13/13 green · Allure report added.
+
+---
+
+> 📌 Full map of every prepared interview question → framework code (and jitsi patterns to study): `notes/interview-to-framework-map.md`.
+
+## Interview extras: automation framework topics not yet in the test cases
+> Goal: interviews for **automation framework building** (Java core + REST API + TestNG + Selenium). These are the usual questions the 43 test cases don't cover yet; each one is attached to a day so it gets built, not just read.
+
+| Area | Topic | Build it in | Day |
+|---|---|---|---|
+| TestNG | `groups` (smoke/regression) + run with `-Dgroups=smoke` | tag API-01, UI-01 as smoke | 2 |
+| TestNG | `@DataProvider` | API-13, UI-04 (already planned) | 3, 4 |
+| TestNG | `SoftAssert` vs hard assert | API-05 field checks | 2 |
+| TestNG | `dependsOnMethods`, `priority`, `enabled=false` (and why to avoid test dependencies) | one demo in `LifeCycleTest` | 3 |
+| TestNG | `IRetryAnalyzer` (retry flaky tests) | UI-17 performance_glitch_user | 6 |
+| TestNG | listeners `ITestListener` | `ScreenshotListener` (already planned) | 6 |
+| TestNG | parallel run (`parallel="classes"`, `thread-count`) + `ThreadLocal<WebDriver>` | `DriverFactory` | 6 |
+| REST | methods + idempotency (GET/PUT/DELETE idempotent, POST not), status code families 2xx/4xx/5xx | API-04..11 | 2–3 |
+| REST | serialization/deserialization (POJO ↔ JSON with Jackson) | `Booking` (API-04) | 2 |
+| REST | `RequestSpecification` instead of static globals | `BaseApiTest` refactor | 3 |
+| REST | JSON schema validation | API-05 (`json-schema-validator`) | 3 |
+| REST | auth types: token cookie, Basic, (Bearer explained) | API-08, API-11 | 3 |
+| Selenium | locator strategies (id, css, xpath) and which to prefer | `LoginPage` | 4 |
+| Selenium | implicit vs explicit vs fluent wait; `NoSuchElement`, `StaleElementReference`, `TimeoutException` | `BasePage` | 4 |
+| Selenium | Page Object Model vs PageFactory (`@FindBy`) | `LoginPage` (POM), explain PageFactory | 4 |
+| Selenium | `Actions`, dropdown `Select` | sort dropdown UI-06..08 | 5 |
+| Selenium | alerts, frames, windows/tabs | explain + one demo page (the-internet.herokuapp.com) | 6 |
+| Selenium | headless, Selenium Grid / remote driver | `DriverFactory` (`headless` from config) | 4 |
+| Java core | `enum` with fields + `switch` on it | `Browser` enum in `DriverFactory` | 4 |
+| Java core | `final` (variable, method, class) vs `finally` | constants, `final class ConfigReader`, `finally driver.quit()` | 4 |
+| Java core | constructors, `this(...)` / `super(...)` chaining, overloading | `BasePage(WebDriver)` → `LoginPage` | 4 |
+| Java core | generics `<T>` (generic method / class) | `ApiClient.get(path, Class<T> type)` returns a POJO | 2 |
+| Java core | `Optional` instead of `null` | UI-19 cheapest product, `findBookingId` | 2, 5 |
+| Java core | functional interfaces + lambdas (`Predicate`, `Function`, `Supplier`) | custom wait condition in `BasePage` | 4 |
+| Java core | `String` pool, `==` vs `equals` on Strings, immutability | UI-02/03 message asserts | 4 |
+| Java core | varargs (`String... values`) | `assertAllVisible(By... locators)` | 5 |
+| Java core | `ThreadLocal`, basic thread safety | parallel `DriverFactory` | 6 |
+| Framework | layers (config, clients, pages, tests, utils, reporting), why each exists | README diagram | 7 |
+| Framework | reporting (Allure ✅), logging (SLF4J), CI (GitHub Actions running `mvn test`) | Allure done · CI on day 7 | 7 |
+| Framework | how to handle flaky tests, test data, environments (`-Denv=`) | discussion + config | 7 |
 
 ---
 
