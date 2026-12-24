@@ -1,0 +1,22 @@
+{
+    "java.project.sourcePaths": ["src"],
+    "java.project.outputPath": "bin",
+    "java.project.referencedLibraries": ["lib/**/*.jar"],
+
+    // Suggestion popups / IntelliSense
+    "editor.quickSuggestions": { "other": "on", "comments": "off", "strings": "off" },
+    "editor.suggestOnTriggerCharacters": true,
+    "editor.parameterHints.enabled": true,
+    "editor.wordBasedSuggestions": "matchingDocuments",
+    "editor.acceptSuggestionOnEnter": "on",
+    "editor.acceptSuggestionOnCommitCharacter": true,
+    "editor.tabCompletion": "on",
+    "editor.snippetSuggestions": "inline",
+    "java.completion.enabled": true,
+
+    // Inline (ghost text) suggestions, incl. AI ones like Copilot
+    "editor.inlineSuggest.enabled": true,
+    "github.copilot.enable": { "*": true },
+    "github.copilot.nextEditSuggestions.enabled": true,
+    "java.debug.settings.onBuildFailureProceed": true
+}

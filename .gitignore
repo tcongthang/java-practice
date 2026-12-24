@@ -1,0 +1,11 @@
+# Build output
+bin/
+out/
+*.class
+
+# Dependency jars (download separately, see README)
+lib/
+
+# OS / editor / tool files
+.DS_Store
+.github/modernize/
