@@ -31,7 +31,7 @@ public final class ConfigReader {
         return Integer.parseInt(getString(key));   // String → int
     }
 
-    public static boolean getBollean(String key) {
+    public static boolean getBoolean(String key) {
         return Boolean.parseBoolean(getString(key)); 
     }
 }

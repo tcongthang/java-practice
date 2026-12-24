@@ -16,7 +16,7 @@ public class ConfigReaderTest {
     public void readsValuesFromFile() {
         assertEquals(ConfigReader.getString("browser"), "chrome");
         assertEquals(ConfigReader.getInt("timeoutSeconds"), 10);
-        assertFalse(ConfigReader.getBollean("headless"));
+        assertFalse(ConfigReader.getBoolean("headless"));
     }
 
     @Test

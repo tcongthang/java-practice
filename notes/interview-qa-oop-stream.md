@@ -295,9 +295,92 @@ humans.stream().sorted(Comparator.comparing(Human::getFirstName).thenComparing(H
 **Q: Why is the `ConfigReader` constructor `private`?**
 **Answer:** It's a utility class with only static members; a private constructor stops anyone from creating instances.
 
-### Self-check
+### Review questions (with answers)
 1. Which annotation runs once per `<test>` tag in the suite xml?
+**Answer:** `@BeforeTest` / `@AfterTest`. It's tied to the `<test>` tag in the xml, not to `@Test` methods.
+
 2. `mvn test -Dtest=SmokeTest`: does `@BeforeTest` in `LifeCycleTest` run? Why?
+**Answer:** No. `-Dtest` ignores the suite xml and only loads `SmokeTest`; annotations run only if their class is part of the run.
+
 3. Write the try-with-resources line that opens `fileName` with a buffer.
+**Answer:** `try (InputStream in = new BufferedInputStream(new FileInputStream(fileName))) { props.load(in); }`
+
 4. Is `class MyEx extends RuntimeException` checked or unchecked? Does a method throwing it need `throws`?
+**Answer:** Unchecked; `throws` is optional.
+
 5. What is lost if a custom exception's constructor doesn't call `super(message, cause)`?
+**Answer:** The message (`getMessage()` is `null`) and the original cause in the stack trace.
+
+6. Where must unit tests live in a Maven project, and why can't they go in `src/main/java`?
+**Answer:** In `src/test/java`. TestNG has `<scope>test</scope>`, so code in `src/main` can't see it ("package org.testng does not exist"). Files outside `src/` are not compiled at all.
+
+7. Why is `assertThrows(Exception.class, ...)` a weak test?
+**Answer:** Any exception matches, even a `NullPointerException` from a bug. Assert the specific type (`ConfigException.class`).
+
+8. How do you read `readsValuesFromFile:18 expected [0] but found [10]`?
+**Answer:** Method `readsValuesFromFile`, line 18: the test expected 0 but the real value was 10. Either the expected value or the code is wrong.
+
+9. Where are the TestNG/Surefire reports after `mvn test`?
+**Answer:** `target/surefire-reports/`: `emailable-report.html` (summary), `index.html` (details and stack traces), `TestSuite.txt` (text), `testng-results.xml` (for CI). `mvn clean` deletes them.
+
+10. `@BeforeClass` vs `@BeforeMethod` for loading config?
+**Answer:** `@BeforeClass` runs once per class; config is read-only and shared, so once is enough. Use `@BeforeMethod` when each test needs a fresh state (new browser, new test data).
+
+11. Why give `ConfigReader` a `private` constructor and only `static` methods?
+**Answer:** It's a utility class: one shared config for the whole run, called as `ConfigReader.getString(...)`, and nobody should create instances.
+
+12. What does `-Dbrowser=firefox` change, and in which order does `getString` look up a key?
+**Answer:** It sets a system property. `getString` checks `System.getProperty(key)` first, then the file, then throws `IllegalArgumentException`.
+
+13. What does `assertThrows(ConfigException.class, () -> ConfigReader.load("khong-co.properties"))` do, and why the lambda?
+**Answer:** It runs the lambda inside its own try/catch and passes only if `ConfigException` (or a subclass) is thrown; it fails if nothing or a different exception is thrown. Without the lambda, `load()` would run immediately and the exception would escape before `assertThrows` could catch it.
+
+14. Same assert, but the file exists: pass or fail?
+**Answer:** Fail: "expected ConfigException but nothing was thrown".
+
+15. What is a lambda?
+**Answer:** A block of code passed as a value, to be run later by someone else: `() -> ...` takes no parameter, `w -> ...` takes one. `filter` runs it per element; `assertThrows` runs it inside try/catch.
+
+16. In `getString`, what happens if you read the file first and `System.getProperty` second?
+**Answer:** The file always has `browser=chrome`, so the method returns before checking `-D`, and `-Dbrowser=firefox` never takes effect. Command-line values must be checked first to override the file.
+
+---
+
+## 11. Framework Day 1: `abstract BaseTest` and exception propagation
+
+**Q: What is `BaseTest` for?**
+**Answer:** It's the parent of all test classes. Shared setup/teardown (load config once in `@BeforeSuite`; later `BaseApiTest` sets RestAssured `baseURI`/token, `BaseUiTest` opens/closes the browser) is written once and inherited with `extends`. OOP: inheritance (reuse) and abstraction (tests focus on testing).
+
+**Q: Why is `BaseTest` `abstract` when it has no abstract methods?**
+**Answer:** It has no tests of its own and shouldn't be instantiated; `abstract` blocks `new BaseTest()` and makes the intent clear.
+
+**Q: Why must `BaseTest` live in `src/test/java`?**
+**Answer:** It uses TestNG annotations, and TestNG is `<scope>test</scope>`, so `src/main` can't see it.
+
+**Q: Does an `import` make a class inherit setup?**
+**Answer:** No. `import` only lets the compiler find the class name. Only `extends BaseTest` makes TestNG run the inherited `@BeforeSuite`. Without it, `getString` threw "Missing config key: apiBaseUrl".
+
+**Q: `load()` already says `throws ConfigException`. Why must `setup()` handle it again?**
+**Answer:** `throws` doesn't handle anything; it passes the duty to the caller. Every method that calls `load()` directly must choose: `catch` (stop it here) or `throws` (pass it up). Callers of `getString()` need nothing, because `getString` doesn't throw a checked exception.
+
+**Q: In `@BeforeSuite`, `throws` or `try/catch` for a config error?**
+**Answer:** `throws`. TestNG reports a configuration failure and skips the tests; catching it would let tests run without config and fail confusingly.
+
+### Review questions (with answers)
+17. If `setup()` has neither `throws` nor `try/catch` around `load()`, what happens?
+**Answer:** Compile error: "unreported exception ConfigException; must be caught or declared to be thrown".
+
+18. If `ConfigException` extended `RuntimeException`, would `setup()` need `throws`?
+**Answer:** No; unchecked exceptions don't need `throws` or `try/catch`.
+
+19. Why did `ConfigReaderTest` pass while `SmokeTest.configIsLoaded` failed in the same run?
+**Answer:** `ConfigReaderTest` loads config itself in `@BeforeClass`, but it runs in the Unit group after the Smoke group. `SmokeTest` didn't extend `BaseTest`, so nothing had loaded config yet.
+
+20. How many times does an inherited `@BeforeSuite` run if 5 test classes extend `BaseTest`?
+**Answer:** Once per suite (verified earlier: an inherited `@BeforeSuite` printed once).
+
+21. Why put suite setup only in `BaseTest` instead of in each test class?
+**Answer:** One place to change, no duplication, and the order is guaranteed (several `@BeforeSuite` methods in different classes have no guaranteed order).
+
+22. `assertEquals(url, "https://...")` vs `assertTrue(url.startsWith("https://"))`?
+**Answer:** `assertEquals` is stricter (exact value) and shows expected vs actual on failure; `assertTrue` only says "expected true but was false".
