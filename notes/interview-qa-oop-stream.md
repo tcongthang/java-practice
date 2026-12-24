@@ -384,3 +384,41 @@ humans.stream().sorted(Comparator.comparing(Human::getFirstName).thenComparing(H
 
 22. `assertEquals(url, "https://...")` vs `assertTrue(url.startsWith("https://"))`?
 **Answer:** `assertEquals` is stricter (exact value) and shows expected vs actual on failure; `assertTrue` only says "expected true but was false".
+
+---
+
+## 12. Framework Day 1: `PriceParse` (String, parsing, unchecked wrapping)
+
+**Q: Why can't you write `double price = text.trim().replace("$", "");`?**
+**Answer:** `trim()` and `replace()` return a `String`. A String can't be cast to `double`; you must parse it with `Double.parseDouble(...)`. Casting only works between numeric primitives (`int` ↔ `double`) or between parent and child classes.
+
+**Q: Are Strings mutable?**
+**Answer:** No, they're immutable. `s.trim()` returns a new String; you must assign it (`s = s.trim()`), otherwise the result is lost.
+
+**Q: `replace("$", "")` or `substring(1)` to drop the dollar sign?**
+**Answer:** `replace` is safer: it works whether or not the `$` is present. `substring(1)` would cut the first digit of `"29.99"`.
+
+**Q: Why check `null` before `isBlank()`?**
+**Answer:** Calling any method on `null` throws `NullPointerException`. Put the `null` check first, or combine them as `text == null || text.isBlank()`; `||` short-circuits, so `isBlank()` never runs on `null`.
+
+**Q: Why no `else` after a guard that throws?**
+**Answer:** `throw` ends the method, so code after the guard only runs for valid input. A variable declared inside `else { }` also dies at the `}` (scope), which caused the bug of parsing the raw `text` instead of the cleaned `price`.
+
+**Q: `NumberFormatException` is already unchecked. Why wrap it in `IllegalArgumentException`?**
+**Answer:** The caller gets one documented exception type with a clear message ("Invalid price: abc"), and the original is kept as the cause. (`NumberFormatException` is actually a subclass of `IllegalArgumentException`.)
+
+**Q: Should `parse()` use the Stream API?**
+**Answer:** No; it works on one String. Streams are for collections. Later: `priceTexts.stream().map(PriceParse::parse).toList()` applies it to every price on the page.
+
+### Review questions (with answers)
+23. What does `" $7.99 ".replace("$", "")` return?
+**Answer:** `" 7.99 "`: the spaces are still there, so `trim()` is also needed.
+
+24. Does `parse()` need a final `return 0;`?
+**Answer:** No. Every path ends in a `return` (try) or a `throw` (guard and catch), so the compiler is satisfied.
+
+25. Why is `PriceParse` in `src/main` but `PriceParserTest` in `src/test`?
+**Answer:** `PriceParse` is framework code without TestNG; the test uses TestNG, which is test-scoped.
+
+26. Why compare doubles with `assertEquals(actual, expected, 0.001)`?
+**Answer:** Binary floating point can't store most decimals exactly (`0.1 + 0.2` = `0.30000000000000004`), so you compare within a small tolerance.

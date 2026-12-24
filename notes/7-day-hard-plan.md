@@ -125,6 +125,40 @@ framework/
 
 ---
 
+## Topic tracker: applied in the framework only
+> Rule: theory learned outside the framework (GSM/HR exercises, Q&A) does **not** count. A topic is ✅ only when every sub-item runs in framework code with a green test.
+> ✅ done · 🟡 partly applied · ⬜ not yet
+
+| # | Topic | Status | Applied so far (file) | Still to apply |
+|---|---|---|---|---|
+| 1 | OOP | 🟡 | inheritance `SmokeTest extends BaseTest`; encapsulation `private static props` (`ConfigReader`) | polymorphism (`WebDriver d = new ChromeDriver()`, `ApiClient`), Page Objects |
+| 2 | 8 primitives | 🟡 | `int` (`getInt`), `boolean` (`getBoolean`), `double` (`PriceParse`) | `long`, `char`, `float`, `byte`, `short` |
+| 3 | Casting | ⬜ | – | widening/narrowing, autoboxing/unboxing, upcast/downcast (`TakesScreenshot`, `jsonPath` Object) |
+| 4 | Control flow | 🟡 | `if` (`ConfigReader.getString`) | `switch`, `while`, `do-while`, for-each |
+| 5 | Arrays | ⬜ | – | `Object[][]` DataProvider, `Arrays.sort`/`copyOf`, multi-dimensional |
+| 6 | Class, inner class, method | 🟡 | classes + static methods (`ConfigReader`) | static nested `Booking.Builder`, anonymous `Comparator` |
+| 7 | Interface, abstract class | 🟡 | `abstract BaseTest` | `ApiClient` interface, `ITestListener`, `abstract BasePage` |
+| 8 | static/private/public/protected | 🟡 | `static`, `private` ctor, `public` (`ConfigReader`, `BaseTest`) | `protected driver` (`BaseUiTest`) |
+| 9 | hashCode/equals | ⬜ | – | `Booking` (API-04, UT-03) |
+| 10 | Iterator, ListIterator | ⬜ | – | UI-11, UT-06 |
+| 11 | ArrayList, LinkedList | ⬜ | – | product lists, UT-05 history |
+| 12 | SortedSet | ⬜ | – | UI-09 |
+| 13 | HashMap | ⬜ | – | API-08 headers, UI-04 |
+| 14 | Queue | ⬜ | – | API-15 cleanup |
+| 15 | Comparable, Comparator | ⬜ | – | UI-06..08 |
+| 16–22 | I/O | 🟡 | `InputStream`, `FileInputStream` + `BufferedInputStream`, try-with-resources (`ConfigReader.load`) | `FileOutputStream` + `BufferedOutputStream` (screenshot), Serialization optional |
+| 23 | String, StringBuilder, StringBuffer, toString | 🟡 | `trim`, `replace`, `isBlank`, immutability (`PriceParse`) | `StringBuilder`/`StringBuffer` (`ReportBuilder`, UT-04), `Booking.toString` |
+| 24 | Checked/unchecked exceptions | 🟡 | checked `ConfigException` + `throws` chain; unchecked `IllegalArgumentException` (`getString`), wrap `NumberFormatException` with cause (`PriceParse`) | `FrameworkException`, `TimeoutException`, `finally driver.quit()` |
+| 25 | Unit test | 🟡 | UT-01 `ConfigReaderTest`, UT-02 `PriceParserTest` (`assertEquals` with delta, `assertThrows`) | UT-03..UT-08 |
+| 26 | Debug | ⬜ | – | UT-07 planted bug: breakpoint, step, watch |
+| + | Stream API | ⬜ | – | API-07, UI-08, UI-13, UI-19, UT-08 |
+| + | REST API | ⬜ | – | API-01..16 |
+| + | Setup / teardown | 🟡 | `@BeforeSuite` (`BaseTest`), `@BeforeClass` (`ConfigReaderTest`), lifecycle demo | `@BeforeMethod`/`@AfterMethod` driver, `@AfterClass` API cleanup |
+
+**Score (2026-12-24, end of Day 1):** ✅ 0 / 🟡 12 / ⬜ 17 of 29 · test cases 2 / 43 (UT-01, UT-02) · suite 12/12 green.
+
+---
+
 ## Schedule
 | Day | Block A (08:30–12:00) | Block B (13:30–17:00) | Done when |
 |---|---|---|---|
@@ -137,7 +171,7 @@ framework/
 | **7** | Read jitsi-meet-torture (`AbstractBaseTest`, `ParticipantType`, `FailureListener`, `TestSettings`) and compare; README; full run | Review `notes/`; **mock interview** | repo presentable, interview ≥ 80% |
 
 ## Progress
-- [ ] Day 1 · quiz __/10 · tests __
+- [x] Day 1 · quiz __/10 (pending) · tests 12/12 green
 - [ ] Day 2 · quiz __/10 · tests __
 - [ ] Day 3 · quiz __/10 · tests __
 - [ ] Day 4 · quiz __/10 · tests __

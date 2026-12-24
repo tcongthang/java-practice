@@ -14,6 +14,7 @@
     <test name="Unit">
         <classes>
             <class name="framework.unit.ConfigReaderTest"/>
+            <class name="framework.unit.PriceParserTest"/>
         </classes>
     </test>
 </suite>
