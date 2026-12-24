@@ -1,6 +1,7 @@
 # Build output
 bin/
 out/
+target/
 *.class
 
 # Dependency jars (download separately, see README)

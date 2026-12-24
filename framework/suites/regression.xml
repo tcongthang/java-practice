@@ -1,0 +1,19 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Regression suite: chạy TẤT CẢ các nhóm test -->
+<suite name="Regression">
+    <test name="Smoke">
+        <classes>
+            <class name="SmokeTest"/>
+        </classes>
+    </test>
+    <test name="Lifecycle">
+        <classes>
+            <class name="LifeCycleTest"/>
+        </classes>
+    </test>
+    <test name="Unit">
+        <classes>
+            <class name="framework.unit.ConfigReaderTest"/>
+        </classes>
+    </test>
+</suite>

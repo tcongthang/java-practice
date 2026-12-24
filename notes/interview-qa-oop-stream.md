@@ -260,3 +260,44 @@ humans.stream().map(Human::getLastName).distinct().collect(Collectors.joining(",
 // Sort by first name then last name, without changing the original list
 humans.stream().sorted(Comparator.comparing(Human::getFirstName).thenComparing(Human::getLastName)).toList();
 ```
+
+---
+
+## 10. Framework Day 1: TestNG suites, `-D`, config file I/O, exceptions in practice
+
+**Q: How is a TestNG run structured?**
+**Answer:** Suite (one xml file) > `<test>` group > class > `@Test` method. `@BeforeSuite`/`@AfterSuite` run once per suite, `@BeforeTest`/`@AfterTest` once per `<test>` group in the xml, `@BeforeClass`/`@AfterClass` once per class, `@BeforeMethod`/`@AfterMethod` around every `@Test`.
+
+**Q: How do you run only one suite / class / method?**
+**Answer:** Name suite files by purpose (`suites/smoke.xml`, `suites/regression.xml`), make the pom use `<suiteXmlFile>${suite}</suiteXmlFile>`, then `mvn test -Dsuite=suites/smoke.xml`. One class: `mvn test -Dtest=SmokeTest`; one method: `-Dtest=LifeCycleTest#testA`. `-Dtest` ignores the xml, so annotations in classes that aren't loaded don't run.
+
+**Q: What does `-D` mean?**
+**Answer:** Define a system property from the command line: `-Dkey=value`. Maven uses it for `${key}` in the pom; Java code reads it with `System.getProperty("key")`. In `ConfigReader` it overrides the file value (`-Dbrowser=firefox`), so CI can change settings without editing files.
+
+**Q: `FileInputStream` vs `BufferedInputStream`?**
+**Answer:** `FileInputStream` opens the file and reads bytes from disk (throws checked `FileNotFoundException` if missing). `BufferedInputStream` wraps any `InputStream` and reads in 8 KB chunks, so there are fewer disk reads. Without the buffer the result is the same, only slower for big files or byte-by-byte reads. Constructing them doesn't read data; reading starts at `props.load(in)`.
+
+**Q: Why can't `BufferedInputStream` open a file by itself?**
+**Answer:** It only takes another `InputStream`: the source (file, socket, byte array) and the feature (buffering) are separate classes. Wrapping an object to add behaviour is the **Decorator pattern**.
+
+**Q: What does try-with-resources do?**
+**Answer:** Resources declared in `try ( ... )` are closed automatically at the end of the block, even when an exception is thrown.
+
+**Q: Why is `ConfigException` checked but a missing key unchecked?**
+**Answer:** A missing or unreadable config file is an environment problem, so callers are forced to handle it (`extends Exception`, `throws ConfigException`). A missing key is a programmer typo, so it's an `IllegalArgumentException` (`RuntimeException`); fix the code, don't catch it.
+
+**Q: Why pass the cause (`e`) into `ConfigException` and call `super(message, cause)`?**
+**Answer:** So the stack trace keeps the original `FileNotFoundException`. An empty constructor compiles but loses both message and cause (`getMessage()` returns `null`).
+
+**Q: Checked exception at compile time: has the error happened?**
+**Answer:** No. The compiler only sees that it *might* happen and refuses to build until there's a `try/catch` or `throws`. Unchecked code compiles; it crashes at runtime only if that line actually fails and nobody catches it.
+
+**Q: Why is the `ConfigReader` constructor `private`?**
+**Answer:** It's a utility class with only static members; a private constructor stops anyone from creating instances.
+
+### Self-check
+1. Which annotation runs once per `<test>` tag in the suite xml?
+2. `mvn test -Dtest=SmokeTest`: does `@BeforeTest` in `LifeCycleTest` run? Why?
+3. Write the try-with-resources line that opens `fileName` with a buffer.
+4. Is `class MyEx extends RuntimeException` checked or unchecked? Does a method throwing it need `throws`?
+5. What is lost if a custom exception's constructor doesn't call `super(message, cause)`?
