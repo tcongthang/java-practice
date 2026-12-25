@@ -10,3 +10,7 @@ lib/
 # OS / editor / tool files
 .DS_Store
 .github/modernize/
+
+# Python cache
+__pycache__/
+*.pyc
