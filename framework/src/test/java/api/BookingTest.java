@@ -4,10 +4,9 @@ import base.BaseApi;
 import io.restassured.http.ContentType;
 
 import static io.restassured.RestAssured.*;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.greaterThan;
-import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.theInstance;
 
 import org.testng.annotations.Test;
 /*
@@ -46,16 +45,20 @@ import org.testng.annotations.Test;
  *   "Connection refused localhost"  -> the class doesn't extend the API base class
  *   path not found / null           -> the response path needs the "booking." prefix
  */
-public class CreateBookingTest extends BaseApi{
-
+public class BookingTest extends BaseApi{
+    private Integer bookingId = null;
     @Test
     public void createdBookingCanBeReadBack(){
-        // Text block (Java 15+): paste JSON as-is, no \" escaping needed
+        // 1. Test data: one variable per field, reused for the request AND the asserts
         String firstname = "Jim";
         String lastname = "Brown";
-        Integer totalprice = 111;
-        Boolean depositpaid = true;
+        int totalprice = 111;
+        boolean depositpaid = true;
+        String checkin = "2026-01-01";
+        String checkout = "2026-01-05";
         String additionalneeds = "Breakfast";
+
+        // 2. Body: text block + placeholders (%s String in quotes, %d int and %b boolean without quotes)
         String body = """
                 {
                   "firstname": "%s",
@@ -63,39 +66,56 @@ public class CreateBookingTest extends BaseApi{
                   "totalprice": %d,
                   "depositpaid": %b,
                   "bookingdates": {
-                    "checkin": "2026-01-01",
-                    "checkout": "2026-01-05"
+                    "checkin": "%s",
+                    "checkout": "%s"
                   },
                   "additionalneeds": "%s"
                 }
-                """.formatted(firstname,lastname,totalprice,depositpaid,additionalneeds);
-        int bookingid = given()
+                """.formatted(firstname, lastname, totalprice, depositpaid, checkin, checkout, additionalneeds);
+
+        // 3. POST: create, check, take the id out (POST response wraps the data in "booking.")
+        this.bookingId = given()
             .contentType(ContentType.JSON)
             .body(body)
-        .when().post("/booking")
+        .when()
+            .post("/booking")
         .then()
             .statusCode(200)
-            .body("bookingid",greaterThan(0) )
-            .body("booking.lastname",equalTo(lastname))
+            .body("bookingid", greaterThan(0))
             .body("booking.firstname", equalTo(firstname))
+            .body("booking.lastname", equalTo(lastname))
             .extract().path("bookingid");
-        System.out.println("Created bookingid = " + bookingid);
+        System.out.println("Created bookingid = " + bookingId);
+
+        // 4. GET by id: all 6 fields must equal what was sent (GET response has no "booking." wrapper)
         given()
-        .contentType(ContentType.JSON)
-        .when().get("booking/{id}",bookingid)
+        .when()
+            .get("/booking/{id}", bookingId)
         .then()
             .statusCode(200)
-            .body("firstname", equalTo(firstname),
-                    "lastname",equalTo(lastname));
-
-            // // A. body(String path, Matcher): one field, one condition
-            // .body("firstname", equalTo("Ann"))                    // String
-            // .body("totalprice", equalTo(250))                     // number -> Integer
-            // .body("depositpaid", is(false))                       // boolean
-            // .body("bookingdates.checkin", equalTo("2026-02-01"))  // nested field: dot path
-            // .body("additionalneeds", containsString("Lun"))       // other matcher, same shape
-
-
+            .body("firstname", equalTo(firstname))
+            .body("lastname", equalTo(lastname))
+            .body("totalprice", equalTo(totalprice))
+            .body("depositpaid", equalTo(depositpaid))
+            .body("bookingdates.checkin", equalTo(checkin))
+            .body("bookingdates.checkout", equalTo(checkout))
+            .body("additionalneeds", equalTo(additionalneeds));
     }
-
+    @Test(dependsOnMethods = "createdBookingCanBeReadBack")
+    public void deleteBookingId(){
+        given().auth().preemptive().basic("admin", "password123")
+        .when()
+            .delete("/booking/{id}", bookingId)
+        .then()
+            .statusCode(201);
+    }
+    @Test(dependsOnMethods = "deleteBookingId")
+    public void deletedBookingReturns404(){
+        given()
+        .when()
+            .get("/booking/{id}", bookingId)
+        .then()
+            .statusCode(404)
+            .body(containsString("Not Found"));
+    }
 }

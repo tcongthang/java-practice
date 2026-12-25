@@ -493,3 +493,8 @@ humans.stream().sorted(Comparator.comparing(Human::getFirstName).thenComparing(H
 4. Which line actually sends the HTTP request? → `.post("/booking")` (the HTTP method call).
 5. Why is "status 200" alone not enough for create? → The server could return 200 but save wrong or nothing; you must GET it back and compare fields.
 6. When upgrading a library, what can break? → breaking changes (here: JSON path moved to a separate jar); read release notes and the error message.
+
+**int vs Integer (asked while writing API-05)**
+- **Why `Integer totalprice` and not `int`?** Either works: `.formatted(Object...)` and `equalTo(T)` autobox `int` → `Integer`, and the JSON parser returns `Integer`. Default to primitives for test data; use wrappers when the value can be null (optional POJO field, negative test with `null`), or inside collections/generics (`List<Integer>`).
+- **Trap:** `long price = 111; equalTo(price)` fails against JSON `111`, because `Long(111).equals(Integer(111))` is false. Match the type the JSON parser produces.
+- **`Integer a = 100, b = 100; a == b`?** true (Integer cache -128..127, same object). **With 1000?** false (two objects, `==` compares references). `a.equals(b)` is true in both. Always use `equals` for wrappers; unboxing a null wrapper throws `NullPointerException`.
