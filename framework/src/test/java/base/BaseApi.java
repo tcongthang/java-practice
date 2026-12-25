@@ -1,4 +1,4 @@
-package framework.base;
+package base;
 
 import framework.config.ConfigReader;
 import io.qameta.allure.restassured.AllureRestAssured;

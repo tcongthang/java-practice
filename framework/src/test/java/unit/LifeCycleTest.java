@@ -1,4 +1,4 @@
-package framework.unit;
+package unit;
 import org.testng.annotations.*;
 
 public class LifeCycleTest {

@@ -1,14 +1,14 @@
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
 <!-- Framework suite: chạy TẤT CẢ các nhóm test Framework-->
 <suite name="Framework">
-    <test name="API">
+    <test name="Unit">
         <classes>
-            <class name="framework.unit.ConfigReaderTest"/>
-            <!-- <class name="framework.unit.CreateBookingTest"/> -->
-            <class name="framework.unit.HealthCheckTest"/>
-            <class name="framework.unit.LifeCycleTest"/>
-            <class name="framework.unit.PriceParserTest"/>
-            <class name="framework.unit.SmokeTest"/>
+            <class name="unit.ConfigReaderTest"/>
+            <class name="api.CreateBookingTest"/>
+            <class name="unit.HealthCheckTest"/>
+            <class name="unit.LifeCycleTest"/>
+            <class name="unit.PriceParserTest"/>
+            <class name="unit.SmokeTest"/>
         </classes>
     </test>
 </suite>

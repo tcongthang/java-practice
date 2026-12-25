@@ -463,3 +463,33 @@ humans.stream().sorted(Comparator.comparing(Human::getFirstName).thenComparing(H
 
 30. Why put the logging and Allure filter in `BaseApiTest` and not in each test?
 **Answer:** One place to change; every API test inherits it automatically.
+
+## 14. Framework Day 2: POST create booking, JSON body, matchers, package structure
+
+**What happened (real errors, in order)**
+| Error | Cause | Fix |
+|---|---|---|
+| `Suite file .../regression.xml is not a valid file` | `pom.xml` default `<suite>` pointed at a renamed file | point `<suite>` to `suites/framework.xml` |
+| No ▶ Run button | file in `src/test/` instead of `src/test/java/` | Maven only compiles `src/test/java` |
+| `cannot find symbol @Test` | missing `import org.testng.annotations.Test` | add import |
+| 500 Internal Server Error | POST without `Content-Type` and body | `.contentType(ContentType.JSON).body(json)` |
+| 400 Bad Request (x3) | broken JSON: missing `\"`, `\b` (= backspace escape), `true\"` | text block `"""` |
+| `hasSize` would fail | `bookingid` is a number, not a list | `greaterThan(0)` |
+| `no JSON path engine is on the classpath` | RestAssured 7 moved JSON path to a separate jar | add `json-path-gpath` |
+
+**Q&A**
+- **Must tests be in a package like `framework.api`?** No. Maven only requires `src/test/java`. Packages are a team convention: easier to find files, run groups, separate layers. Classes in the default package can't be imported.
+- **main vs test?** `src/main` = reusable framework code without test libraries; `src/test` = tests and anything using TestNG (base classes, listeners). TestNG is `scope=test`, so `src/main` can't see it. jitsi-meet-torture keeps everything in `src/test`; both are valid.
+- **400 vs 500?** 4xx = the client sent something wrong (bad JSON → 400, no token → 403, not found → 404). 5xx = the server failed. Restful Booker answers 500 even for some client mistakes (missing Content-Type), which is itself a bug worth reporting.
+- **What is a Hamcrest matcher?** An object that checks a value against a condition and describes the mismatch: `equalTo`, `notNullValue`, `greaterThan`, `hasSize`, `hasItem`. Cheat sheet: `exercises/hamcrest-matchers.md`.
+- **RestAssured vs Stream API?** Both are fluent interfaces (each method returns an object to chain). Stream is a lazy data pipeline; RestAssured is a Builder + BDD DSL whose type changes per stage (`RequestSpecification` → `Response` → `ValidatableResponse`). The HTTP request is sent at `post()` / `get()`.
+- **How to validate a server-generated id?** Check type/range (`notNullValue`, `greaterThan(0)`), then use it (GET by id → 200). Never `equalTo(<fixed id>)`.
+- **Why text block for JSON?** No `\"` escaping, so no broken JSON; reads like Postman.
+
+**Review questions (answers)**
+1. Why does `-Dtest=X` work even if the suite xml is broken? → `-Dtest` ignores the xml and picks the class directly.
+2. What is `\b` inside a Java String? → backspace escape character.
+3. Does `true` in JSON have quotes? → No; `true`/`false`/numbers have no quotes, only strings do.
+4. Which line actually sends the HTTP request? → `.post("/booking")` (the HTTP method call).
+5. Why is "status 200" alone not enough for create? → The server could return 200 but save wrong or nothing; you must GET it back and compare fields.
+6. When upgrading a library, what can break? → breaking changes (here: JSON path moved to a separate jar); read release notes and the error message.

@@ -1,8 +1,8 @@
-package framework.unit;
+package unit;
 
 import org.testng.annotations.Test;
 
-import framework.base.BaseApi;
+import base.BaseApi;
 
 import static io.restassured.RestAssured.*;     // given(), when(), get() ...
 import static org.testng.Assert.*;
@@ -37,7 +37,4 @@ public class HealthCheckTest extends BaseApi {
     //  - "cannot find symbol given()"              -> the import static line above is missing
     //  - "Expected status code <201> but was <..>" -> read the real code; never "fix" by changing 201 without checking the API
     //  - test hangs / UnknownHostException         -> no internet or the site is down: open the URL in a browser
-    public void pingReturns201() {
-        // TODO
-    }
 }

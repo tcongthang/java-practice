@@ -1,4 +1,4 @@
-package framework.base;
+package base;
 import org.testng.annotations.*;
 import framework.config.ConfigReader;
 import framework.exception.ConfigException;

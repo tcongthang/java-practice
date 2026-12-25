@@ -1,4 +1,4 @@
-package framework.unit;
+package unit;
 
 import framework.config.ConfigReader;
 import framework.exception.ConfigException;

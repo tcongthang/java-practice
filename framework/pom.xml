@@ -6,9 +6,9 @@
   <version>1.0-SNAPSHOT</version>
 
   <properties>
-    <maven.compiler.release>21</maven.compiler.release>   <!-- máy bạn có JDK 22 -->
+    <maven.compiler.release>21</maven.compiler.release>   <!-- Maven runs on JDK 23, java = 22; keep <= 22 -->
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <suite>suites/regression.xml</suite>   <!-- suite mặc định; đổi bằng -Dsuite=... -->
+    <suite>suites/framework.xml</suite>   <!-- suite mặc định; đổi bằng -Dsuite=... -->
     <allure.version>2.29.1</allure.version>
   </properties>
 
@@ -24,6 +24,13 @@
         <groupId>io.rest-assured</groupId>
         <artifactId>rest-assured</artifactId>
         <version>7.0.1</version>
+    </dependency>
+    <!-- RestAssured 7+: JSON path engine is a separate jar (needed for .body("path", ...) and jsonPath()) -->
+    <dependency>
+        <groupId>io.rest-assured</groupId>
+        <artifactId>json-path-gpath</artifactId>
+        <version>7.0.1</version>
+        <scope>test</scope>
     </dependency>
     <!-- Source: https://mvnrepository.com/artifact/org.seleniumhq.selenium/selenium-java -->
     <dependency>

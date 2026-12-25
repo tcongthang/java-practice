@@ -1,4 +1,4 @@
-package framework.unit;
+package unit;
 
 import framework.utils.PriceParse;
 import org.testng.annotations.*;
