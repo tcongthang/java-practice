@@ -4,9 +4,7 @@ import base.BaseApi;
 import io.restassured.http.ContentType;
 
 import static io.restassured.RestAssured.*;
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.greaterThan;
+import static org.hamcrest.Matchers.*;
 
 import org.testng.annotations.Test;
 /*

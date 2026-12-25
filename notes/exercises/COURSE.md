@@ -1,4 +1,4 @@
-# Course: 7 days, 7 modules, one module per day (v2, after 3 reviews)
+# Course: 6 days (v3 final). Day 1–2 done · Day 3–4 core, all 26 items · Day 5–6 extra
 
 **Rules**
 - Every lesson = **one real test case** done like at work: purpose → test case spec → manual run → understand the API/page → design → automate from hints → prove it can fail (+ debug it) → refactor. Format: `_TEMPLATE.md`.
@@ -18,6 +18,67 @@ Products: API **Restful Booker** https://restful-booker.herokuapp.com (docs: /ap
 
 ---
 
+## ⚡ PLAN: Day 3–4 touch ALL 26 syllabus items once · Day 5–6 polish + CI + interview
+Rule: each lesson is the **smallest working version** (make it work). Later days polish, refactor, add more cases.
+`#` column = Coverage A item numbers. CI / GitHub Actions, parallel, README → **Day 5–6**.
+**If a day runs late:** never skip a ⭐ lesson; the others slide to the next day's buffer. ⭐ = framework design asked in every interview.
+**Ready check (done):** `selenium-java` 4.55, `jackson-databind`, Chrome installed → no setup needed for Day 4.
+
+**Split of the 32 remaining old lessons (Day 3–4 = must-have, Day 5–6 = extra)**
+| Area | Remaining | Day 3–4 (core, minimal) | Day 5–6 (extra) |
+|---|---|---|---|
+| API (old 2.2–4.6) | 14 | 9 → A1–A5: 2.2 2.5 3.2 3.3 3.4 3.5 4.2 4.3 4.4 | 5 → C2–C5: 4.1 3.6 4.5 3.1 4.6 (+ C1 new) |
+| UI (old 5.1–7.6) | 18 | 12 → B1–B6: 5.1 5.2 5.3 5.4 5.6 6.1 6.2 6.3 6.4 7.1 7.2 7.4 (+ 6.5 lite) | 6 → D1–D6: 5.5 6.5 6.6 7.5 7.3 7.6 |
+| Java syllabus | 26 | **26/26 touched once** | repeat + interview Q&A |
+Why Day 3–4 holds more than half: every syllabus item needs at least one lesson; each one is cut to the smallest version (1 test case, no polish). The extra test cases, polish, CI and interview prep go to Day 5–6.
+
+**Day 3 (Fast A) · API framework + Java core (≈ 7.5 h)**
+| # | What (merged lessons) | Java syllabus # | Time | Status |
+|---|---|---|---|---|
+| A1 ⭐ | Search + list: `GET /booking?firstname=` finds my id; `GET /booking` → `List<Integer>`; for-each then **Stream anyMatch** (2.5 + 2.2) | 4 for-each, 11 ArrayList, 2 long, + Stream | 45 m | ⬜ (after A2) |
+| A2 ⭐ | `Booking` + `BookingDates` POJO, static nested **Builder**, send POJO, `as(Booking.class)`, compare whole object; `==` vs `equals` (3.2 + 3.3) | 1 encapsulation, 6 nested class, 9 equals/hashCode, 23 toString | 90 m | 🟡 POJO + setters + POST done; Builder, `as()` + equals left |
+| A3 ⭐ | `ApiClient` interface → `AuthClient` + `BookingClient` with `RequestSpecification`; tests shrink to ~5 lines; generic `<T> T read(id, Class<T>)` (3.4 + 3.5) | 7 interface, 1 polymorphism, 8 access/static, 3 autoboxing, + generics | 80 m | ⬜ |
+| A4 ⭐ | `@DataProvider` `Object[][]` create bookings + bad ids; groups smoke/regression + `@Parameters` (4.2 + 4.4) | 5 arrays 2D, 4 if | 50 m | ⬜ |
+| A5 | Cleanup: created ids into `Queue<Integer>`, `@AfterClass` `while (!q.isEmpty()) delete(q.poll())`; save a `Booking` to file and read it back (`Serializable`, `ObjectOutputStream` → `BufferedOutputStream` → `FileOutputStream` and the Input side) (4.3) | 14 Queue, 4 while, 16 Serialization, 17–22 streams | 60 m | ⬜ |
+| A6 | Exceptions round-up: custom checked vs unchecked in ConfigReader/clients, try-with-resources; debug one red test with a breakpoint | 24 exceptions, 26 debugging | 30 m | ⬜ |
+| — | Quiz + notes + buffer | | 1 h | |
+
+**Day 4 (Fast B) · UI framework + rest of the syllabus (≈ 7.5 h)**
+| # | What (merged lessons) | Java syllabus # | Time | Status |
+|---|---|---|---|---|
+| B1 ⭐ | `Browser` enum + `switch` → `DriverManager` (`ThreadLocal<WebDriver>`), `WebDriver driver = new ChromeDriver()`; `BaseUiTest` headless from config (5.1) | 4 switch, 3 upcasting, 8 protected/final | 60 m | ⬜ next |
+| B2 ⭐ | UI-01 login: abstract `BasePage` (explicit waits) + `LoginPage` POM; negative logins from DataProvider, expected errors in a `HashMap` (5.2 + 5.3 + 5.4) | 1 inheritance, 7 abstract, 6 subclass/super(), 13 HashMap, 23 String | 90 m | ⬜ |
+| B3 ⭐ | Sort products (`Select`): names → `ArrayList`, prices → `double[]` via PriceParse; `Product implements Comparable` + `Comparator` (anonymous class → lambda); first letter `char` (6.1 + 6.2) | 15 Comparable/Comparator, 11 ArrayList, 5 `double[]`, 2 char, + lambda | 75 m | ⬜ |
+| B4 | Cart: add 3 items, `Iterator.remove()` one; unique names in `TreeSet` (**SortedSet**), `Optional` find; cart total `double` vs `float`, `(int)` narrowing; page history in `LinkedList` + `ListIterator` (5.6 + 6.3 + 6.4 + 6.5 lite) | 10 Iterator/ListIterator, 11 LinkedList, 12 SortedSet, 2 float, 3 widening/narrowing | 75 m | ⬜ |
+| B5 ⭐ | `ITestListener` screenshot on failure: `(TakesScreenshot) driver` → `byte[]` → `BufferedOutputStream`; retry flaky step with `do-while` (7.1 + 7.2) | 3 downcasting, 2 byte, 4 do-while, 20–22 | 50 m | ⬜ |
+| B6 | Run summary with `StringBuilder` (vs `StringBuffer`); one **JUnit 5** unit test for PriceParse (trap: Surefire needs both TestNG and JUnit Platform providers); `short` quiz (7.4) | 23 StringBuilder/Buffer, 25 JUnit, 2 short | 40 m | ⬜ |
+| — | Quiz + notes + buffer | | 1 h | |
+
+After Day 4 every one of the 26 items has code in the framework (minimal). ✔
+
+**Day 5 (Polish C) · API hardening + CI (≈ 7 h)**
+| # | What (merged lessons) | Java syllabus # | Time | Status |
+|---|---|---|---|---|
+| C1 | `@BeforeMethod` fresh booking per test + `@AfterMethod` cleanup; remove `dependsOn` chain | — (TestNG lifecycle) | 50 m | ⬜ |
+| C2 | Env config `-Denv=qa` → `qa.properties`, secrets from env vars (4.1) | 17–19 InputStream (again) | 45 m | ⬜ |
+| C3 | JSON schema validation + response time + known-bug tests marked (3.6 + 4.5) | — | 60 m | ⬜ |
+| C4 | PATCH partial update with `HashMap` body (3.1); more negative cases via DataProvider; clean-ups: BUG comments in AuthTest/BookingTest, `unit` package in regression.xml, HealthCheckTest → `api`, unused import in BaseApi | 13 HashMap, 5 arrays | 60 m | ⬜ |
+| C5 | GitHub Actions: `mvn test` on push, Allure results as artifact (4.6) | — | 60 m | ⬜ |
+| — | Quiz + notes + buffer | | 1.5 h | |
+
+**Day 6 (Polish D) · UI advanced + interview (≈ 7 h)**
+| # | What (merged lessons) | Java syllabus # | Time | Status |
+|---|---|---|---|---|
+| D1 | FluentWait + custom wait conditions with lambda (5.5) | 24 exceptions ignored in wait | 45 m | ⬜ |
+| D2 | Full checkout flow + JavascriptExecutor (6.5 + 6.6) | 3 downcasting | 60 m | ⬜ |
+| D3 | Alerts / frames / windows on the-internet (7.5) | — | 45 m | ⬜ |
+| D4 | Parallel run (`parallel="methods"`, ThreadLocal proof) (7.3) | — | 40 m | ⬜ |
+| D5 | README: architecture diagram, how to run, design decisions; compare with jitsi-meet-torture (7.6) | — | 45 m | ⬜ |
+| D6 | Mock interview: explain framework + 26 syllabus Q&A | all | 60 m | ⬜ |
+| — | Quiz + notes + buffer | | 1.5 h | |
+
+---
+
 ## Day 1 · Module 1: Project setup ✅
 | # | Lesson | Java / tool | Status |
 |---|---|---|---|
@@ -30,14 +91,16 @@ Products: API **Restful Booker** https://restful-booker.herokuapp.com (docs: /ap
 ## Day 2 · Module 2: API test cases, basic CRUD (raw RestAssured)
 | # | Test case | Request | New thing | Status |
 |---|---|---|---|---|
-| 2.0 | Project structure clean-up (15 min) | — | packages: `framework.api` (API tests), `framework.ui` (Day 5), `framework.unit` (utility tests only), `framework.base` (base classes); fix xml class names; rule: `src/main` = framework code with no test library (config, models, utils, later clients, pages, driver); `src/test` = anything using TestNG (base classes, tests, listeners). jitsi-meet-torture puts everything in `src/test` (0 files in main), which is also valid. | ⬜ **start here** |
+| 2.0 | Project structure clean-up (15 min) | — | packages: `framework.api` (API tests), `framework.ui` (Day 5), `framework.unit` (utility tests only), `framework.base` (base classes); fix xml class names; DONE: test packages are `api`, `base`, `unit` (no `framework.` prefix in src/test); rule: `src/main` = framework code with no test library (config, models, utils, later clients, pages, driver); `src/test` = anything using TestNG (base classes, tests, listeners). jitsi-meet-torture puts everything in `src/test` (0 files in main), which is also valid. | ✅ |
 | 2.1 | API-01 Health check → 201 | `GET /ping` | given/when/then | ✅ |
 | 2.2 | API-17 Get all booking ids → JSON list | `GET /booking` | keep a `Response`; status, header, body, time (**long**); `List<Integer>` from jsonPath; for-each check | ⬜ · `L2.2-API-17-get-all-booking-ids.md` |
-| 2.3 | API-04 Create booking → saved data | `POST /booking` | JSON body as String, `Content-Type`, extract id · `API-04-create-booking.md` | ⬜ |
-| 2.4 | API-05 Get the booking you created + API-06 unknown id → 404 | `GET /booking/{id}` | path param, nested jsonPath (`bookingdates.checkin`), **first breakpoint** in the debugger | ⬜ |
-| 2.5 | API-07 Search by name finds your booking | `GET /booking?firstname=&lastname=` | query params; for-each + `if` first, then refactor to **Stream anyMatch** | ⬜ |
-| 2.6 | API-02 / 03 Login token / wrong password (200 + "Bad credentials") | `POST /auth` | token; negative test that returns 200 | ⬜ |
-| 2.7 | API-08 / 09 Update with / without token → 200 / 403 | `PUT /booking/{id}` | **HashMap** headers, cookie | ⬜ |
+| 2.3 | API-04 Create booking → saved data | `POST /booking` | JSON body as String, `Content-Type`, extract id · `API-04-create-booking.md` | ✅ text block + `.formatted` |
+| 2.4 | API-05 Get the booking you created + API-06 unknown id → 404 | `GET /booking/{id}` | path param, nested jsonPath (`bookingdates.checkin`), **first breakpoint** in the debugger | ✅ 6 fields · 🟡 delete chain (dependsOnMethods) needs auth + field fix; `@BeforeMethod` data setup parked |
+| 2.5 | API-07 Search by name finds your booking | `GET /booking?firstname=&lastname=` | query params; for-each + `if` first, then refactor to **Stream anyMatch** | ⬜ **next** |
+| 2.6 | API-02 / 03 Login token / wrong password (200 + "Bad credentials") | `POST /auth` | token; negative test that returns 200 | ✅ token + "Bad credentials" (200 bug) |
+| 2.7 | API-08 / 09 Update with / without token → 200 / 403 | `PUT /booking/{id}` | **HashMap** headers, cookie | ✅ `UpdateBookingTest` (418 Accept trap) |
+
+> **Old Day 3–7 below = detail reference only.** They are merged into Day 3 (Fast A) / Day 4 (Fast B) + Day 5 / Day 6 above; tick status in the Fast tables, not here.
 
 ## Day 3 · Module 3: API framework design (JSON → objects → client layer)
 | # | Test case / refactor | Java core / tool | Status |
@@ -91,32 +154,32 @@ Products: API **Restful Booker** https://restful-booker.herokuapp.com (docs: /ap
 
 ---
 
-## Coverage A: the 26 syllabus items (honest)
-| # | Item | Where |
+## Coverage A: the 26 syllabus items → lessons of the final plan
+| # | Item | Lessons (new plan) |
 |---|---|---|
-| 1 | OOP | 1.4 inheritance · 3.2 encapsulation · 3.5 polymorphism · 5.3 Page Objects |
-| 2 | 8 primitives | int, boolean 1.3 · double 1.5 · long 2.2 · char 6.2 · float 6.5 · byte 7.1 (`byte[]`) · **short: quiz only, no natural place in a framework** |
-| 3 | Casting | autoboxing 3.1 · upcast 5.1 · downcast 6.6, 7.1 · widening/narrowing 6.5 |
-| 4 | Control flow | if 1.3 · for-each 2.2 · while 4.3 · switch 5.1, 6.5 · do-while 7.2 |
-| 5 | Arrays | `Object[][]` 4.2, 5.4 · `double[]` 6.2 |
-| 6 | Class, inner class, subclass, method | 1.3 · static nested Builder 3.2 · anonymous class 6.2 · subclasses 1.4, 5.3 |
-| 7 | Interface, abstract class | abstract 1.4, 5.3 · interface 3.5, 7.1 |
-| 8 | Access modifiers, static | 1.3 · protected 5.1 |
-| 9 | hashCode / equals | 3.3 |
-| 10 | Iterator / ListIterator | 6.4 / 5.6 |
-| 11 | ArrayList / LinkedList | 6.1 / 5.6 |
-| 12 | SortedSet | 6.3 |
-| 13 | HashMap | 2.7, 3.1, 5.4 |
-| 14 | Queue | 4.3 |
-| 15 | Comparable / Comparator | 6.1 / 6.2 |
-| 16 | Serialization | 4.3 (required) |
-| 17–19 | InputStream, FileInputStream, BufferedInputStream | 1.3, 4.1 |
-| 20–22 | OutputStream, FileOutputStream, BufferedOutputStream | 4.3, 7.1 |
-| 23 | String / StringBuilder / StringBuffer / toString | 1.5 · 3.3 · 7.4 |
-| 24 | Checked / unchecked exceptions | 1.3, 1.5, 5.1, 5.5 |
-| 25 | Unit tests with assertions (JUnit) | UT-01, UT-02 (TestNG) · UT-04 in **JUnit 5** (7.4) |
-| 26 | Debugging | first breakpoint 2.4, then a "debug it" step in every lesson |
-| + | Stream API, generics, lambda | 2.5, 6.2, 6.3, 7.4 · 3.5 · 5.5, 6.2 |
+| 1 | OOP | A2 · A3 · B2 (+ Day 1–2 done parts) |
+| 2 | 8 primitives | A1 · B3 · B4 · B5 · B6 |
+| 3 | Casting | A3 · B1 · B4 · B5 · D2 |
+| 4 | Control flow | A1 · A4 · A5 · B1 · B5 (+ Day 1–2 done parts) |
+| 5 | Arrays | A4 · B3 · C4 |
+| 6 | Class, inner class, subclass, method | A2 · B2 (+ Day 1–2 done parts) |
+| 7 | Interface, abstract class | A3 · B2 |
+| 8 | Access modifiers, static | A3 · B1 (+ Day 1–2 done parts) |
+| 9 | hashCode / equals | A2 |
+| 10 | Iterator / ListIterator | B4 |
+| 11 | ArrayList / LinkedList | A1 · B3 · B4 |
+| 12 | SortedSet | B4 |
+| 13 | HashMap | B2 · C4 |
+| 14 | Queue | A5 |
+| 15 | Comparable / Comparator | B3 |
+| 16 | Serialization | A5 |
+| 17–19 | InputStream, FileInputStream, BufferedInputStream | A5 · C2 |
+| 20–22 | OutputStream, FileOutputStream, BufferedOutputStream | A5 · B5 |
+| 23 | String / StringBuilder / StringBuffer / toString | A2 · B2 · B6 (+ Day 1–2 done parts) |
+| 24 | Checked / unchecked exceptions | A6 · D1 (+ Day 1–2 done parts) |
+| 25 | Unit tests with assertions (JUnit) | B6 |
+| 26 | Debugging | A6 |
+| + | Stream API, generics, lambda | Stream A1 · B3 · generics A3 · lambda B3 · D1 |
 
 ## Coverage B: what a real API + UI framework needs
 | Need | Where |

@@ -1,0 +1,9 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Framework suite: chạy TẤT CẢ các nhóm test Framework-->
+<suite name="Regression">
+    <test name="Full Regression test">
+        <packages>
+            <package name="api"/>
+        </packages>
+    </test>
+</suite>

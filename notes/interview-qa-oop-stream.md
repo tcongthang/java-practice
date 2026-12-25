@@ -498,3 +498,38 @@ humans.stream().sorted(Comparator.comparing(Human::getFirstName).thenComparing(H
 - **Why `Integer totalprice` and not `int`?** Either works: `.formatted(Object...)` and `equalTo(T)` autobox `int` → `Integer`, and the JSON parser returns `Integer`. Default to primitives for test data; use wrappers when the value can be null (optional POJO field, negative test with `null`), or inside collections/generics (`List<Integer>`).
 - **Trap:** `long price = 111; equalTo(price)` fails against JSON `111`, because `Long(111).equals(Integer(111))` is false. Match the type the JSON parser produces.
 - **`Integer a = 100, b = 100; a == b`?** true (Integer cache -128..127, same object). **With 1000?** false (two objects, `==` compares references). `a.equals(b)` is true in both. Always use `equals` for wrappers; unboxing a null wrapper throws `NullPointerException`.
+
+## 15. Framework Day 2: DELETE chain, auth token, suite by package, logging
+
+**What happened (real errors)**
+| Error | Cause | Fix |
+|---|---|---|
+| `Unnamed path parameter cannot be null` | `Integer bookingid = ...` created a NEW local variable; field `bookingId` stayed null | assign the field: `this.bookingId = ...` |
+| `Skipped: 1` | `dependsOnMethods` target failed | expected TestNG behaviour |
+| DELETE → 403 | no auth | Basic auth or `Cookie: token=...` |
+| `Missing config key: username` | key not in config.properties and no `-D` | add key / pass `-Dpassword=...` |
+| `"username":admin` broken JSON | `%s` without quotes | `"%s"` for Strings |
+| `JSON path toke doesn't match` | typo in path → null | `"token"` |
+| `given()` cannot be found | `import io.restassured.RestAssured.*` (no `static`) | `import static ...RestAssured.*` |
+| `illegal start of expression` | `private` on a local variable | access modifiers only on fields/methods |
+| suite ran 0 tests, build green | `<packages name=...>` instead of `<package name=...>` (TestNG ignores unknown tags) | `<package name="api"/>`; always check `Tests run: N` |
+| `Duplicated tag: 'properties'` | pasted the block twice in pom.xml | one `<properties>` only |
+
+**Q&A**
+- **dependsOnMethods vs priority?** priority only orders; dependsOnMethods skips B when A fails. Prefer independent tests; a chain needs shared state in a class field and can't run one test alone or in parallel.
+- **`@BeforeMethod` + dependsOnMethods?** Don't mix: BeforeMethod makes a new booking per test, so the chain's id changes.
+- **Why `Integer bookingId = null` helped?** null fails loudly; `int` defaults to 0 and would silently GET `/booking/0` → 404 → false pass.
+- **Auth types?** API key header (`x-api-key`), Bearer/JWT (`Authorization: Bearer`), Cookie token (Restful Booker), Basic auth, OAuth2 client credentials (client_id + client_secret → token), HMAC signature with a secret. Key = app name, secret = app password, token = temporary ticket.
+- **Secrets in a framework?** Never in Git or logs; env vars / CI secrets; `-D` overrides config; mask headers in logs.
+- **Why does `ConfigReader` read `-D` first?** File = defaults, command line overrides: secrets in CI, other environments, headless, one-off runs, without editing files.
+- **Wrong password returns 200 — what do you do?** Test the current behaviour (200 + `reason` + NO token), comment the bug with a ticket id, report it. The real safety check is "no token".
+- **`time(lessThan(3000L))`?** response time in ms, `long` (hence `L`); a loose SLA check, not a performance test; can be flaky on shared servers.
+- **`log().all()` where?** `given()` → request, `then()` → response, not `when()`. `then().log().ifValidationFails()` keeps output clean. Global: logging filters in `replaceFiltersWith(...)` together with the Allure filter.
+- **`<classes>` vs `<packages>` in suite xml?** classes = hand-picked (easy to forget new ones); packages = every class in the package automatically.
+
+**Review questions (answers)**
+1. What does `import static` import? → static members (methods/fields), so you can call `given()` without the class name.
+2. Can a local variable be `private`? → No, compile error.
+3. DELETE on Restful Booker returns? → 201 (bug, should be 200/204); without auth 403; second delete 405.
+4. Why is a suite with 0 tests dangerous? → green build, nothing tested.
+5. Why put the logging filters in the same `replaceFiltersWith` call? → each call replaces all filters, a second call removes the Allure filter.

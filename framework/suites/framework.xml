@@ -4,7 +4,6 @@
     <test name="Unit">
         <classes>
             <class name="unit.ConfigReaderTest"/>
-            <class name="api.BookingTest"/>
             <class name="unit.HealthCheckTest"/>
             <class name="unit.LifeCycleTest"/>
             <class name="unit.PriceParserTest"/>

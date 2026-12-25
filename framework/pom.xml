@@ -8,7 +8,7 @@
   <properties>
     <maven.compiler.release>21</maven.compiler.release>   <!-- Maven runs on JDK 23, java = 22; keep <= 22 -->
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <suite>suites/framework.xml</suite>   <!-- suite mặc định; đổi bằng -Dsuite=... -->
+    <suite>suites/regression.xml</suite>   <!-- suite mặc định; đổi bằng -Dsuite=... -->
     <allure.version>2.29.1</allure.version>
   </properties>
 
