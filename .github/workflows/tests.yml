@@ -1,0 +1,53 @@
+# CI: run the Java test suites. MANUAL ONLY for now (no auto run on push).
+# Run it: GitHub -> repo -> Actions -> Tests -> "Run workflow".
+# Turn on auto run later: add  push: / pull_request: with branches: [main]  under "on:".
+name: Tests
+
+on:
+  workflow_dispatch:          # manual "Run workflow" button only
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false        # one red suite does not cancel the other
+      matrix:
+        include:
+          - name: Unit tests
+            suite: suites/framework.xml
+          - name: API regression
+            suite: suites/regression.xml
+          # Day 4+ (when ui/ has real tests):
+          # - name: UI tests
+          #   suite: suites/ui.xml
+
+    defaults:
+      run:
+        working-directory: framework   # pom.xml lives here
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'        # same as maven.compiler.release in pom.xml
+          cache: maven              # reuse downloaded jars between runs
+
+      - name: Run ${{ matrix.suite }}
+        run: mvn -B test -Dsuite=${{ matrix.suite }} -Dheadless=true
+
+      - name: Upload test reports
+        if: always()                # also when tests fail: that's when you need the report
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-${{ strategy.job-index }}
+          path: |
+            framework/target/surefire-reports/
+            framework/target/allure-results/
+          retention-days: 7

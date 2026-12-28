@@ -8,7 +8,7 @@ Exercises for learning object-oriented programming in Java, with interview notes
 |---|---|
 | `src/gsm/` | Exercise 1: GSM, Battery, Display, Call, call history, enum `BatteryType` |
 | `src/hr/` | Exercise 2: abstract `Human`, `Student`, `Worker`, sorting lists with `Comparator` |
-| `src/animal/` | Exercise 3: Animal hierarchy and `ISound` interface (in progress) |
+| `src/animal/` | Exercise 3: abstract `Animal implements ISound`, Dog, Frog, Cat, Kitten, Tomcat, average age per kind |
 | `src/restassured/` | RestAssured API-testing practice (separate topic) |
 | `notes/` | Interview Q&A: OOP pillars, interfaces, static, equals/hashCode, collections, exceptions, Stream API |
 

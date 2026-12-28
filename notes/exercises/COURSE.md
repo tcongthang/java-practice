@@ -46,7 +46,7 @@ Why Day 3–4 holds more than half: every syllabus item needs at least one lesso
 **Day 4 (Fast B) · UI framework + rest of the syllabus (≈ 7.5 h)**
 | # | What (merged lessons) | Java syllabus # | Time | Status |
 |---|---|---|---|---|
-| B1 ⭐ | `Browser` enum + `switch` → `DriverManager` (`ThreadLocal<WebDriver>`), `WebDriver driver = new ChromeDriver()`; `BaseUiTest` headless from config (5.1) | 4 switch, 3 upcasting, 8 protected/final | 60 m | ⬜ next |
+| B1 ⭐ | `Browser` enum + `switch` → `DriverManager` (`ThreadLocal<WebDriver>`), `WebDriver driver = new ChromeDriver()`; `BaseUiTest` headless from config (5.1) | 4 switch, 3 upcasting, 8 protected/final | 60 m | ⬜ next (write it yourself, simplest first) |
 | B2 ⭐ | UI-01 login: abstract `BasePage` (explicit waits) + `LoginPage` POM; negative logins from DataProvider, expected errors in a `HashMap` (5.2 + 5.3 + 5.4) | 1 inheritance, 7 abstract, 6 subclass/super(), 13 HashMap, 23 String | 90 m | ⬜ |
 | B3 ⭐ | Sort products (`Select`): names → `ArrayList`, prices → `double[]` via PriceParse; `Product implements Comparable` + `Comparator` (anonymous class → lambda); first letter `char` (6.1 + 6.2) | 15 Comparable/Comparator, 11 ArrayList, 5 `double[]`, 2 char, + lambda | 75 m | ⬜ |
 | B4 | Cart: add 3 items, `Iterator.remove()` one; unique names in `TreeSet` (**SortedSet**), `Optional` find; cart total `double` vs `float`, `(int)` narrowing; page history in `LinkedList` + `ListIterator` (5.6 + 6.3 + 6.4 + 6.5 lite) | 10 Iterator/ListIterator, 11 LinkedList, 12 SortedSet, 2 float, 3 widening/narrowing | 75 m | ⬜ |
@@ -63,7 +63,7 @@ After Day 4 every one of the 26 items has code in the framework (minimal). ✔
 | C2 | Env config `-Denv=qa` → `qa.properties`, secrets from env vars (4.1) | 17–19 InputStream (again) | 45 m | ⬜ |
 | C3 | JSON schema validation + response time + known-bug tests marked (3.6 + 4.5) | — | 60 m | ⬜ |
 | C4 | PATCH partial update with `HashMap` body (3.1); more negative cases via DataProvider; clean-ups: BUG comments in AuthTest/BookingTest, `unit` package in regression.xml, HealthCheckTest → `api`, unused import in BaseApi | 13 HashMap, 5 arrays | 60 m | ⬜ |
-| C5 | GitHub Actions: `mvn test` on push, Allure results as artifact (4.6) | — | 60 m | ⬜ |
+| C5 | GitHub Actions: `mvn test` on push, Allure results as artifact (4.6) | — | 60 m | 🟡 workflow added (.github/workflows/tests.yml); UI suite + Allure HTML later |
 | — | Quiz + notes + buffer | | 1.5 h | |
 
 **Day 6 (Polish D) · UI advanced + interview (≈ 7 h)**
